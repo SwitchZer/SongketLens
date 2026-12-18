@@ -1,0 +1,57 @@
+[
+  {
+    "id": "pucuk-rebung",
+    "name": "Pucuk Rebung",
+    "local_name": "Pucuak Rabuang",
+    "region": "Minangkabau (Sumatera Barat), banyak dikenal di Pandai Sikek dan Silungkang",
+    "short_meaning": "Tunas bambu muda yang tumbuh menjadi batang yang berguna.",
+    "philosophy": "Rebung melambangkan harapan, pertumbuhan, dan kebermanfaatan: dari kecil dan lembut hingga tumbuh tinggi dan kuat. Motif ini mengingatkan bahwa manusia hendaknya berguna bagi lingkungannya sejak muda.",
+    "visual_cues": "Pola segitiga atau pucuk runcing berjajar rapat, sering berulang membentuk bidang.",
+    "image": "/motifs/pucuk-rebung.jpg",
+    "status": "draft_verify"
+  },
+  {
+    "id": "itik-pulang-patang",
+    "name": "Itik Pulang Patang",
+    "local_name": "Itiak Pulang Patang",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Kawanan itik yang pulang sore hari dalam barisan teratur.",
+    "philosophy": "Barisan itik yang rapi melambangkan keteraturan, kebersamaan, dan kepatuhan pada pemimpin. Motif ini mengajarkan hidup selaras dalam masyarakat.",
+    "visual_cues": "Garis-garis atau deretan bentuk kecil berbaris rapat dan teratur.",
+    "image": "/motifs/itik-pulang-patang.jpg",
+    "status": "draft_verify"
+  },
+  {
+    "id": "saik-kalamai",
+    "name": "Saik Kalamai",
+    "local_name": "Saik Kalamai",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Pola belah ketupat bersusun seperti irisan kalamai (penganan khas).",
+    "philosophy": "Disarikan dari kue kalamai yang dibuat dengan kesabaran dan kerja sama. Motif ini dimaknai sebagai kesabaran, ketekunan, dan kehati-hatian dalam bekerja.",
+    "visual_cues": "Kotak atau belah ketupat kecil bersusun rapat menyerupai irisan.",
+    "image": "/motifs/saik-kalamai.jpg",
+    "status": "draft_verify"
+  },
+  {
+    "id": "kaluak-paku",
+    "name": "Kaluak Paku",
+    "local_name": "Kaluak Paku",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Pucuk pakis yang menggulung.",
+    "philosophy": "Pucuk paku yang menggulung dimaknai sebagai tanggung jawab orang tua dan mamak dalam membimbing anak kemenakan. Ada pepatah Minang yang berkaitan dengan makna ini.",
+    "visual_cues": "Spiral atau lengkung menggulung yang berulang.",
+    "image": "/motifs/kaluak-paku.jpg",
+    "status": "draft_verify"
+  },
+  {
+    "id": "tampuk-manggis",
+    "name": "Tampuk Manggis",
+    "local_name": "Tampuak Manggih",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Bentuk kelopak di pangkal buah manggis.",
+    "philosophy": "Bentuk tampuk manggis yang kecil, rapi, dan melingkar sering dimaknai sebagai keindahan yang terpelihara dan kesempurnaan. Verifikasi makna dengan perajin atau sumber budaya sebelum final.",
+    "visual_cues": "Bentuk bunga atau bintang bersudut banyak di tengah bidang.",
+    "image": "/motifs/tampuk-manggis.jpg",
+    "status": "draft_verify"
+  }
+]
