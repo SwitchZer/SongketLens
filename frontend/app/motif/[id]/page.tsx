@@ -5,8 +5,9 @@ import { getMotif } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
-export default async function MotifPage({ params }: { params: { id: string } }) {
-  const motif = await getMotif(params.id);
+export default async function MotifPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const motif = await getMotif(id);
   if (!motif) notFound();
 
   return (
