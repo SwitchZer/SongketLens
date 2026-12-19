@@ -368,18 +368,18 @@ export default function SongketLensMinimal() {
           id: undefined,
           motif: "Objek Tidak Teridentifikasi sebagai Songket",
           category: "Guardrail Aktif",
-          origin: "Di luar ambang kemiripan minimum",
+          origin: "Foto tidak memiliki kemiripan yang cukup dengan Songket Minangkabau",
           confidence: Math.round(res.confidence * 100),
           rawSimilarity: res.raw_similarity,
           description:
-            "Citra yang dipindai memiliki kemiripan di bawah batas minimum untuk tekstil Songket Minangkabau. Pastikan foto menampilkan motif kain songket secara jelas.",
+            "Foto ini belum terlihat seperti motif Songket Minangkabau. Coba ambil foto lebih dekat dengan pencahayaan yang cukup agar pola kainnya terlihat jelas.",
           technique: "Tidak terdeteksi",
           material: "Tidak terdeteksi",
           patternNotes:
-            "Struktur pola geometris songket tidak terdeteksi secara meyakinkan pada gambar ini.",
+            "Struktur pola geometris songket tidak ditemukan dalam gambar ini.",
           era: "Tidak tersedia",
           history:
-            "Tidak ada kecocokan arsip karena gambar berada di bawah ambang kemiripan CLIP.",
+            "Tidak ada kecocokan arsip karena gambar tidak memenuhi syarat kemiripan.",
           historicalValue: "Tidak dinilai untuk objek non-songket.",
           valueScore: 0,
           lowConfidence: true,
