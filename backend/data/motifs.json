@@ -1,57 +1,164 @@
 [
-  {
-    "id": "pucuk-rebung",
+	  {
+	    "id": "pucuk-rebung",
     "name": "Pucuk Rebung",
     "local_name": "Pucuak Rabuang",
     "region": "Minangkabau (Sumatera Barat), banyak dikenal di Pandai Sikek dan Silungkang",
     "short_meaning": "Tunas bambu muda yang tumbuh menjadi batang yang berguna.",
-    "philosophy": "Rebung melambangkan harapan, pertumbuhan, dan kebermanfaatan: dari kecil dan lembut hingga tumbuh tinggi dan kuat. Motif ini mengingatkan bahwa manusia hendaknya berguna bagi lingkungannya sejak muda.",
-    "visual_cues": "Pola segitiga atau pucuk runcing berjajar rapat, sering berulang membentuk bidang.",
+    "philosophy": "Rebung melambangkan harapan, pertumbuhan, dan kebermanfaatan sepanjang hidup: dari kecil dan lembut hingga tumbuh tinggi dan kuat agar berguna bagi lingkungan.",
+    "visual_cues": "Pola segitiga atau pucuk runcing berjajar rapat, sering berulang membentuk bidang atau tepi kain.",
+    "traditional_usage": "Sering muncul sebagai motif kepala kain (kapalo kain) dan tepi songket untuk busana adat serta upacara pernikahan.",
     "image": "/motifs/pucuk-rebung.jpg",
+    "sources": [
+	      "https://id.scribd.com/presentation/390761090/Ukiran-Minang-Dan-Nilai-Filosofi-Adat-Yasri-St-Bandaro"
+    ],
     "status": "draft_verify"
   },
   {
-    "id": "itik-pulang-patang",
+	    "id": "itik-pulang-patang",
     "name": "Itik Pulang Patang",
     "local_name": "Itiak Pulang Patang",
     "region": "Minangkabau (Sumatera Barat)",
     "short_meaning": "Kawanan itik yang pulang sore hari dalam barisan teratur.",
-    "philosophy": "Barisan itik yang rapi melambangkan keteraturan, kebersamaan, dan kepatuhan pada pemimpin. Motif ini mengajarkan hidup selaras dalam masyarakat.",
-    "visual_cues": "Garis-garis atau deretan bentuk kecil berbaris rapat dan teratur.",
+    "philosophy": "Melambangkan masyarakat yang hidup rukun, damai, saling mengasihi, teratur, dan patuh pada norma kebersamaan.",
+    "visual_cues": "Garis zigzag atau deretan bentuk kecil berbaris rapat dan teratur.",
+    "traditional_usage": "Dipakai pada ragam hias kain songket dan ukiran rumah gadang sebagai pengingat harmoni sosial.",
     "image": "/motifs/itik-pulang-patang.jpg",
+    "sources": [
+	      "https://id.scribd.com/presentation/390761090/Ukiran-Minang-Dan-Nilai-Filosofi-Adat-Yasri-St-Bandaro"
+    ],
     "status": "draft_verify"
   },
   {
-    "id": "saik-kalamai",
+	    "id": "saik-kalamai",
     "name": "Saik Kalamai",
-    "local_name": "Saik Kalamai",
+    "local_name": "Saik Galamai",
     "region": "Minangkabau (Sumatera Barat)",
-    "short_meaning": "Pola belah ketupat bersusun seperti irisan kalamai (penganan khas).",
-    "philosophy": "Disarikan dari kue kalamai yang dibuat dengan kesabaran dan kerja sama. Motif ini dimaknai sebagai kesabaran, ketekunan, dan kehati-hatian dalam bekerja.",
-    "visual_cues": "Kotak atau belah ketupat kecil bersusun rapat menyerupai irisan.",
+    "short_meaning": "Pola belah ketupat/jajaran genjang bersusun seperti irisan kalamai.",
+    "philosophy": "Mengajarkan sifat kehati-hatian dalam bertingkah laku, ketekunan, dan kesabaran—seperti proses pembuatan kue kalamai khas Minangkabau.",
+    "visual_cues": "Kotak atau belah ketupat kecil bersusun rapat menyerupai irisan atau jaring diagonal.",
+    "traditional_usage": "Umum menghiasi badan kain songket adat sebagai motif pengisi bidang utama.",
     "image": "/motifs/saik-kalamai.jpg",
+    "sources": [
+	      "https://www.traveloka.com/id-id/explore/destination/motif-kain-khas-padang-acc/327049"
+    ],
     "status": "draft_verify"
   },
   {
-    "id": "kaluak-paku",
+	    "id": "kaluak-paku",
     "name": "Kaluak Paku",
     "local_name": "Kaluak Paku",
     "region": "Minangkabau (Sumatera Barat)",
     "short_meaning": "Pucuk pakis yang menggulung.",
-    "philosophy": "Pucuk paku yang menggulung dimaknai sebagai tanggung jawab orang tua dan mamak dalam membimbing anak kemenakan. Ada pepatah Minang yang berkaitan dengan makna ini.",
-    "visual_cues": "Spiral atau lengkung menggulung yang berulang.",
+    "philosophy": "Mengisyaratkan tanggung jawab seorang laki-laki di Minangkabau dalam dua peran: membimbing anak sebagai ayah dan membimbing kemenakan sebagai mamak.",
+    "visual_cues": "Spiral, sulur, atau lengkung menggulung yang berulang.",
+    "traditional_usage": "Sering dipadukan dengan motif flora lain pada tepi songket dan busana upacara adat.",
     "image": "/motifs/kaluak-paku.jpg",
+    "sources": [
+	      "https://www.researchgate.net/publication/392140930_Kajian_Tentang_Bentuk_Fungsi_Dan_Makna_Desain_Motif_Sulaman_Nareh_Yusnidar_di_Desa_Naras_Kota_Pariaman"
+    ],
     "status": "draft_verify"
   },
   {
-    "id": "tampuk-manggis",
+	    "id": "tampuk-manggis",
     "name": "Tampuk Manggis",
     "local_name": "Tampuak Manggih",
-    "region": "Minangkabau (Sumatera Barat)",
+    "region": "Minangkabau (Sumatera Barat), Pandai Sikek",
     "short_meaning": "Bentuk kelopak di pangkal buah manggis.",
-    "philosophy": "Bentuk tampuk manggis yang kecil, rapi, dan melingkar sering dimaknai sebagai keindahan yang terpelihara dan kesempurnaan. Verifikasi makna dengan perajin atau sumber budaya sebelum final.",
-    "visual_cues": "Bentuk bunga atau bintang bersudut banyak di tengah bidang.",
+    "philosophy": "Dalam tradisi Pandai Sikek, motif tampuak manggih melambangkan sifat yang baik, kejujuran, dan keselarasan antara lahir dan batin.",
+    "visual_cues": "Bentuk bunga atau bintang berkelopak melingkar yang tersebar rapi di bidang kain.",
+    "traditional_usage": "Sering menjadi motif tabur (songket batabua) pada kain adat dan selendang.",
     "image": "/motifs/tampuk-manggis.jpg",
+    "sources": [
+	      "https://www.kompasiana.com/reihanrahmadi28/68948300c925c4302c167502/songket-pandai-sikek-kain-elok-penuh-makna-dari-ranah-minang"
+    ],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "batang-pinang",
+    "name": "Batang Pinang",
+    "local_name": "Batang Pinang",
+    "region": "Minangkabau (Sumatera Barat), wajib pada songket Pandai Sikek",
+    "short_meaning": "Bentuk batang pohon pinang yang lurus dan menjulang.",
+    "philosophy": "Salah satu motif utama songket Pandai Sikek yang melambangkan sifat jujur, keteguhan hati, dan kelurusan sikap.",
+    "visual_cues": "Garis atau kolom vertikal lurus yang membagi bidang atau membingkai motif utama.",
+    "traditional_usage": "Termasuk tiga motif wajib pada tenun songket tradisional Pandai Sikek (bersama bijo bayam dan saluak laka).",
+    "image": "/motifs/batang-pinang.jpg",
+    "sources": [
+	      "https://www.kompasiana.com/reihanrahmadi28/68948300c925c4302c167502/songket-pandai-sikek-kain-elok-penuh-makna-dari-ranah-minang",
+      "https://www.orami.co.id/magazine/kain-khas-sumatera-barat"
+    ],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "bungo-lado",
+    "name": "Bungo Lado",
+    "local_name": "Bungo Lado",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Bunga cabai (lada) dalam ragam hias flora Minangkabau.",
+    "philosophy": "Dalam kajian motif Minangkabau, bungo lado melambangkan keberanian, semangat, serta ketajaman pikiran dalam menyelesaikan persoalan.",
+    "visual_cues": "Aksen bunga kecil bersudut yang sering berpadu dengan pola geometris siku-siku atau belah ketupat.",
+    "traditional_usage": "Umum digunakan sebagai motif kombinasi flora-geometris pada tekstil tradisional dan sulaman/songket.",
+    "image": "/motifs/bungo-lado.jpg",
+    "sources": [
+	      "https://www.researchgate.net/publication/392140930_Kajian_Tentang_Bentuk_Fungsi_Dan_Makna_Desain_Motif_Sulaman_Nareh_Yusnidar_di_Desa_Naras_Kota_Pariaman"
+    ],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "bungo-padi",
+    "name": "Bungo Padi",
+    "local_name": "Bungo Padi",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Rangkaian bunga atau bulir padi.",
+    "philosophy": "Verifikasi makna lokal dengan perajin/sumber budaya sebelum final; secara umum motif flora padi berkaitan dengan kemakmuran dan kerendahan hati.",
+    "visual_cues": "Susunan butir kecil meruncing berderet rapat menyerupai bulir padi.",
+    "traditional_usage": "Biasanya mengisi jalur tepi atau baris pemisah antar motif utama pada songket.",
+    "image": "/motifs/bungo-padi.jpg",
+    "sources": [],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "daun-bodi",
+    "name": "Daun Bodi",
+    "local_name": "Daun Bodi",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Bentuk daun pohon bodi.",
+    "philosophy": "Melambangkan akhlak mulia dan budi pekerti yang luhur dalam kehidupan bermasyarakat Minangkabau.",
+    "visual_cues": "Pola daun meruncing bergaya simetris yang berulang rapi.",
+    "traditional_usage": "Digunakan sebagai ragam hias flora pada busana adat dan tekstil hias Minangkabau.",
+    "image": "/motifs/daun-bodi.jpg",
+    "sources": [
+	      "https://www.kedaipena.com/kreasi-baru-ranah-minang/"
+    ],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "daun-lado",
+    "name": "Daun Lado",
+    "local_name": "Daun Lado",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Bentuk daun tanaman cabai (lada).",
+    "philosophy": "Verifikasi makna lokal dengan perajin/sumber budaya sebelum final; berkaitan dengan ketangguhan dan semangat dalam ragam hias flora Minangkabau.",
+    "visual_cues": "Susunan daun kecil runcing berulang sepanjang jalur motif.",
+    "traditional_usage": "Umumnya muncul sebagai variasi isian flora atau tepi pendamping motif utama.",
+    "image": "/motifs/daun-lado.jpg",
+    "sources": [],
+    "status": "draft_verify"
+  },
+  {
+	    "id": "ramo-ramo",
+    "name": "Ramo-Ramo",
+    "local_name": "Ramo-Ramo Si Kumbang Janti",
+    "region": "Minangkabau (Sumatera Barat)",
+    "short_meaning": "Bentuk kupu-kupu dalam ragam hias tradisional Minangkabau.",
+    "philosophy": "Dalam filosofi ukiran dan motif Minangkabau, ramo-ramo si kumbang janti melambangkan regenerasi dan kesinambungan generasi.",
+    "visual_cues": "Bentuk simetris bersayap yang menyerupai kupu-kupu atau kumbang kecil.",
+    "traditional_usage": "Ditemukan pada variasi motif flora-fauna tekstil dan ukiran tradisional Minangkabau.",
+    "image": "/motifs/ramo-ramo.jpg",
+    "sources": [
+	      "https://id.scribd.com/presentation/390761090/Ukiran-Minang-Dan-Nilai-Filosofi-Adat-Yasri-St-Bandaro"
+    ],
     "status": "draft_verify"
   }
 ]
