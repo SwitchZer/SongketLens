@@ -99,34 +99,41 @@ async def scan(file: UploadFile = File(...)):
     ]
 
     candidate_motifs = [MOTIFS[r["id"]] for r in ranked[:3]]
-    vision_result = {
-            "best_id": None,
-        "explanation": None,
-        "vision_mode": "skipped",
-    }
-    if not is_not_songket:
-        vision_result = rag.explain_scan(
-                image_bytes=data,
-            mime_type=file.content_type or "image/jpeg",
-            candidates=candidate_motifs,
-            status=status,
-        )
+    vision_result = rag.explain_scan(
+            image_bytes=data,
+        mime_type=file.content_type or "image/jpeg",
+        candidates=candidate_motifs,
+        clip_score=best["score"],
+        clip_status=status,
+    )
+
+    final_score = vision_result["adjusted_score"]
+    is_not_songket = not vision_result["is_songket"]
+    is_low_conf = final_score < LOW_CONFIDENCE
+
+    if is_not_songket:
+        final_status = "not_songket"
+    elif is_low_conf:
+        final_status = "low_confidence"
+    else:
+        final_status = "matched"
 
     matched_motif = None if is_not_songket else MOTIFS[vision_result["best_id"]]
     scan_id = db.save_scan(
-            status=status,
+            status=final_status,
         predicted_motif_id=matched_motif["id"] if matched_motif else None,
         predicted_motif_name=matched_motif["name"] if matched_motif else None,
-        confidence=round(best["score"], 4),
+        confidence=final_score,
         raw_similarity=raw_sim,
-        mode="clip" if classifier.USE_CLIP else "mock",
+        mode="clip+gemini_vision" if vision_result["vision_mode"] == "gemini_vision" else ("clip" if classifier.USE_CLIP else "mock"),
     )
 
     return {
             "scan_id": scan_id,
-        "status": status,
+        "status": final_status,
         "motif": matched_motif,
-        "confidence": round(best["score"], 4),
+        "confidence": final_score,
+        "clip_confidence": round(best["score"], 4),
         "raw_similarity": raw_sim,
         "low_confidence": is_low_conf or is_not_songket,
         "top3": top3,

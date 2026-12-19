@@ -116,25 +116,41 @@ def explain_scan(
         image_bytes: bytes,
     mime_type: str,
     candidates: list[dict],
-    status: str,
+    clip_score: float,
+    clip_status: str,
 ) -> dict:
-    """Ask Gemini Vision to inspect the photo against CLIP's top-3 candidates.
+    """Independent Gemini Vision verification + open-ended description + score adjustment.
 
     Returns:
       {
-            "best_id": str,
+            "is_songket": bool,
+        "best_id": str | None,
         "explanation": str,
+        "adjusted_score": float,
         "vision_mode": "gemini_vision" | "local_fallback"
       }
     """
     top_motif = candidates[0]
+    default_is_songket = clip_status != "not_songket"
+    if not default_is_songket:
+        fallback_text = "Foto tidak terdeteksi sebagai songket (mode offline)."
+    elif clip_status == "low_confidence":
+        fallback_text = (
+                f"Keyakinan rendah (mode offline). Kandidat terdekat: "
+            f"{top_motif.get('local_name') or top_motif['name']}."
+        )
+    else:
+        fallback_text = _fallback_explanation(top_motif)
+
     default_result = {
-            "best_id": top_motif["id"],
-        "explanation": _fallback_explanation(top_motif),
+            "is_songket": default_is_songket,
+        "best_id": top_motif["id"] if default_is_songket else None,
+        "explanation": fallback_text,
+        "adjusted_score": round(clip_score, 4),
         "vision_mode": "local_fallback",
     }
 
-    if not GEMINI_API_KEY or status == "not_songket":
+    if not GEMINI_API_KEY:
         return default_result
 
     candidate_lines = "\n".join(
@@ -144,17 +160,23 @@ def explain_scan(
     )
 
     prompt = (
-            "Kamu adalah pakar motif songket Minangkabau untuk aplikasi SongketLens.\n"
-        "Model visi (CLIP) telah mengusulkan kandidat motif berikut:\n"
+            "Kamu adalah sistem verifikasi visual untuk SongketLens (pengenal motif songket Minangkabau).\n"
+        "Amati foto ini secara jujur dan bebas—jangan asal membenarkan tebakan model sebelumnya.\n\n"
+        "Kandidat terdekat dari model CLIP:\n"
         f"{candidate_lines}\n\n"
-        "Amati foto kain songket ini dengan teliti. Pilih SATU `id` kandidat di atas "
-        "yang paling sesuai dengan bentuk geometris yang benar-benar terlihat di foto, "
-        "lalu tulis penjelasan singkat (1-2 kalimat, Bahasa Indonesia) yang menyebut ciri "
-        "visual konkret yang terlihat (misalnya segitiga runcing, belah ketupat, zigzag, "
-        "spiral, atau bunga berkelopak). Jika kain memuat lebih dari satu motif, sebutkan "
-        "motif paling dominan.\n\n"
-        'Balas HANYA dalam JSON valid tanpa markdown:\n'
-        '{"best_id": "<id kandidat>", "explanation": "<1-2 kalimat>"}'
+        "Tugasmu:\n"
+        "1. Tentukan `is_songket` (true jika foto benar-benar memperlihatkan kain tenun songket, "
+        "false jika ini foto orang, benda, layar, makanan, batik/kain lain, atau tidak jelas).\n"
+        "2. Tulis `explanation` (1-2 kalimat alami, Bahasa Indonesia) yang menggambarkan apa yang "
+        "benar-benar kamu lihat di foto. Contoh jika bukan songket: "
+        "\"Foto ini terlihat seperti potret seseorang di dalam ruangan, bukan kain songket.\" "
+        "Contoh jika songket: sebutkan bentuk geometris spesifik yang terlihat.\n"
+        "3. Jika `is_songket` true, pilih `best_id` dari daftar kandidat di atas yang paling cocok "
+        "(atau null jika bukan songket).\n"
+        "4. Beri `vision_confidence` (angka 0.0 sampai 1.0) seberapa yakin kamu terhadap penilaianmu.\n\n"
+        "Balas HANYA JSON valid tanpa markdown:\n"
+        '{"is_songket": true/false, "best_id": "<id atau null>", '
+        '"vision_confidence": 0.0, "explanation": "<1-2 kalimat>"}'
     )
 
     try:
@@ -176,15 +198,42 @@ def explain_scan(
         raw = raw.removeprefix("```json").removeprefix("```").removesuffix("```").strip()
         parsed = json.loads(raw)
 
+        is_songket = bool(parsed.get("is_songket", default_is_songket))
+        explanation = (parsed.get("explanation") or "").strip()
+        if not explanation:
+            return default_result
+
+        try:
+            v_conf = max(0.0, min(1.0, float(parsed.get("vision_confidence", clip_score))))
+        except (TypeError, ValueError):
+            v_conf = clip_score
+
         valid_ids = {m["id"] for m in candidates}
         best_id = parsed.get("best_id")
-        explanation = (parsed.get("explanation") or "").strip()
-        if best_id in valid_ids and explanation:
+
+        if not is_songket:
+            # Penalize final score strongly when Vision confirms it is NOT songket
+            adjusted = round(min(clip_score * 0.2, 1.0 - v_conf), 4)
             return {
-                    "best_id": best_id,
+                    "is_songket": False,
+                "best_id": None,
                 "explanation": explanation,
+                "adjusted_score": max(0.0, adjusted),
                 "vision_mode": "gemini_vision",
             }
+
+        if best_id not in valid_ids:
+            best_id = top_motif["id"]
+
+        # Blend CLIP score (40%) + Gemini Vision confidence (60%)
+        adjusted = round(0.4 * clip_score + 0.6 * v_conf, 4)
+        return {
+                "is_songket": True,
+            "best_id": best_id,
+            "explanation": explanation,
+            "adjusted_score": adjusted,
+            "vision_mode": "gemini_vision",
+        }
     except Exception:
         pass
 
