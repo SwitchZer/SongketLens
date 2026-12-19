@@ -141,7 +141,7 @@ python evaluate.py
 ```
 
 ## Sumber dan Atribusi Pihak Ketiga
-Daftar lengkap dataset gambar, model AI, dan referensi budaya dicatat di [`backend/data/sources.csv`](backend/data/sources.csv). Beberapa deskripsi budaya dan entri lisensi masih ditandai `draft_verify` / perlu verifikasi akhir sebelum rilis penuh.
+Daftar lengkap dataset gambar, model AI, dan referensi budaya dicatat di [`backend/data/sources.csv`](backend/data/sources.csv).
 
 ## Lisensi & Tim
 Hak kekayaan intelektual karya tetap menjadi milik tim pengembang SongketLens (Tekinfo Hackathon 2026, Politeknik Negeri Padang).
