@@ -43,6 +43,7 @@ import {
   type ScanStatus,
   type AskResponse,
 } from "@/lib/api";
+import Image from "next/image";
 
 type RelatedMotif = {
   id: string;
@@ -98,87 +99,12 @@ const QUICK_QUESTIONS = [
   "Apa ciri visual yang membedakannya?",
 ];
 
-const INITIAL_RESULT: ActiveResult = {
-  status: "matched",
-  id: "pucuk-rebung",
-  motif: "Motif Pucuk Rebung",
-  category: "Utama / Tumpal",
-  origin: "Minangkabau • Sumatera Barat",
-  confidence: 98,
-  description:
-    "Melambangkan tunas bambu yang tumbuh kokoh ke atas, bermakna kemaslahatan hidup yang bermanfaat bagi sesama sejak usia muda hingga tua. Motif wajib pada tumpal dan kepala kain Songket Minangkabau.",
-  technique: "Pakan Tambahan (Songket)",
-  material: "Benang Emas & Sutra",
-  patternNotes:
-    "Tersusun dari deretan segitiga sama kaki berulang dengan puncak meruncing ke atas, membentuk ritme simetris yang mengunci bidang pinggir dan kepala kain.",
-  era: "Abad ke-18 – 19 (Tradisi Klasik)",
-  history:
-    "Berkembang pesat pada masa kerajaan Minangkabau dan pusat tenun nagari seperti Pandai Sikek serta Silungkang sebagai penanda status adat pada upacara perkawinan dan pelantikan penghulu.",
-  historicalValue:
-    "Sangat tinggi — menjadi arsip visual filsafat 'Alam Takambang Jadi Guru' yang diwariskan lintas generasi melalui tradisi lisan dan tenun tangan.",
-  valueScore: 95,
-  related: [
-    {
-      id: "saik-kalamai",
-      name: "Saik Kalamai",
-      score: 74,
-      category: "Isian / Bidang Tengah",
-      origin: "Minangkabau • Sumatera Barat",
-      description:
-        "Terinspirasi dari potongan kue wajik (kalamai) khas Minangkabau, melambangkan ketelitian, kehati-hatian dalam bertindak, dan keselarasan hidup bermasyarakat.",
-      technique: "Songket Balapak",
-      material: "Benang Emas & Katun",
-      patternNotes:
-        "Pola belah ketupat diagonal yang saling bersisian rapat sehingga menciptakan efek kisi geometris berirama pada badan kain.",
-      era: "Abad ke-19 (Periode Nagari)",
-      history:
-        "Muncul sebagai motif pengisi bidang tengah songket upacara untuk menyeimbangkan dominasi motif tumpal di tepian kain.",
-      historicalValue:
-        "Tinggi — merekam kearifan kuliner dan tata krama sosial masyarakat Minangkabau dalam bentuk visual tenun.",
-      valueScore: 86,
-    },
-    {
-      id: "saluak-laka",
-      name: "Saluak Laka",
-      score: 62,
-      category: "Ornamen Penghubung",
-      origin: "Pandai Sikek • Sumatera Barat",
-      description:
-        "Bentuk anyaman rotan penyangga periuk yang saling bertautan erat, melambangkan ikatan kekerabatan yang kuat dan musyawarah mufakat.",
-      technique: "Songket Batabua",
-      material: "Benang Makau & Sutra",
-      patternNotes:
-        "Garis lengkung dan silang bersambung menyerupai lilitan anyaman melingkar tanpa ujung putus.",
-      era: "Abad ke-19 – awal ke-20",
-      history:
-        "Banyak ditenun di kawasan Pandai Sikek sebagai penghubung antar-motif utama pada selendang dan kain balapak.",
-      historicalValue:
-        "Tinggi — melambangkan ketahanan sistem kekerabatan matrilineal dan gotong royong dalam masyarakat adat.",
-      valueScore: 82,
-    },
-    {
-      id: "kaluak-paku",
-      name: "Kaluak Paku",
-      score: 51,
-      category: "Pinggiran / Garis Batas",
-      origin: "Silungkang • Sumatera Barat",
-      description:
-        "Terinspirasi dari lengkungan daun pakis muda yang melingkar ke dalam dan ke luar, melambangkan tanggung jawab pemimpin membimbing keluarga dan masyarakat.",
-      technique: "Pakan Tambahan (Songket)",
-      material: "Benang Emas & Sutra Merah",
-      patternNotes:
-        "Motif spiral teratur yang berhadapan searah, membingkai pinggiran kain dengan kesan dinamis dan luwes.",
-      era: "Abad ke-19 (Silungkang)",
-      history:
-        "Diadaptasi dari ukiran rumah gadang ke dalam medium tenun untuk memperkuat pesan kepemimpinan adat Minang.",
-      historicalValue:
-        "Tinggi — menjadi jembatan estetika antara seni ukir kayu tradisional dan kriya tekstil songket.",
-      valueScore: 84,
-    },
-  ],
-};
+// Reusable glass surface classes synced with animated background
+const GLASS_CARD =
+  "bg-[#FFFDF8]/45 backdrop-blur-xl backdrop-saturate-150 border border-[#D8BE87]/40 shadow-[0_8px_32px_rgba(92,20,20,0.06),inset_0_1px_0_rgba(255,255,255,0.45)] transition-all duration-300 ease-out will-change-[backdrop-filter]";
+const GLASS_SUBCARD =
+  "bg-[#FBF8F1]/40 backdrop-blur-md border border-[#D8BE87]/35 shadow-[inset_0_1px_0_rgba(255,255,255,0.35)] transition-all duration-300 ease-out";
 
-// Subtle woven gold-on-maroon SVG placeholder so initial render looks crisp without external network dependencies
 const PLACEHOLDER_IMAGE =
   "data:image/svg+xml;utf8," +
   encodeURIComponent(
@@ -199,18 +125,20 @@ function statusBadge(status: ScanStatus) {
   if (status === "not_songket") {
     return {
       label: "Bukan Songket",
-      className: "bg-red-50 text-red-700 border-red-200",
+      className: "bg-red-500/10 text-red-800 border-red-300/60 backdrop-blur-md",
     };
   }
   if (status === "low_confidence") {
     return {
       label: "Keyakinan Rendah",
-      className: "bg-amber-50 text-amber-800 border-amber-200",
+      className:
+        "bg-amber-500/10 text-amber-900 border-amber-300/60 backdrop-blur-md",
     };
   }
   return {
     label: "Teridentifikasi",
-    className: "bg-[#FDF8EE] text-[#9E6F16] border-[#F0DFB4]",
+    className:
+      "bg-[#FDF8EE]/65 text-[#9E6F16] border-[#E5C882]/60 backdrop-blur-md",
   };
 }
 
@@ -221,6 +149,7 @@ export default function SongketLensMinimal() {
   const [saved, setSaved] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
   const [analysisKey, setAnalysisKey] = useState(0);
+  const [isScrolled, setIsScrolled] = useState(false);
 
   // Camera state
   const [isCameraOpen, setIsCameraOpen] = useState(false);
@@ -250,6 +179,14 @@ export default function SongketLensMinimal() {
   const [feedbackMessage, setFeedbackMessage] = useState<string | null>(null);
 
   const [activeResult, setActiveResult] = useState<ActiveResult | null>(null);
+
+  // Smooth navbar glass transition on scroll
+  useEffect(() => {
+    const onScroll = () => setIsScrolled(window.scrollY > 12);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const resetScan = () => {
     setSelectedImage(null);
@@ -305,55 +242,53 @@ export default function SongketLensMinimal() {
     };
   }, []);
 
-useEffect(() => {
-  const video = videoRef.current;
-  if (isCameraOpen && video && streamRef.current) {
-    video.srcObject = streamRef.current;
-    video.play().catch(() => {});
-  }
-}, [isCameraOpen]);
-
-const startCamera = async () => {
-  setCameraError(null);
-  setScanError(null);
-
-  // getUserMedia only works on HTTPS or localhost
-  if (
-    typeof window === "undefined" ||
-    !window.isSecureContext ||
-    !navigator.mediaDevices?.getUserMedia
-  ) {
-    cameraInputRef.current?.click(); // native camera picker fallback
-    return;
-  }
-
-  try {
-    let stream: MediaStream;
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-    } catch (err) {
-      // Desktop/no rear camera: retry with any available camera
-      if (err instanceof Error && err.name === "NotAllowedError") throw err;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false,
-      });
+  useEffect(() => {
+    const video = videoRef.current;
+    if (isCameraOpen && video && streamRef.current) {
+      video.srcObject = streamRef.current;
+      video.play().catch(() => {});
     }
-    streamRef.current = stream;
-    setIsCameraOpen(true);
-  } catch (err) {
-    const denied = err instanceof Error && err.name === "NotAllowedError";
-    const msg = denied
-      ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
-      : "Kamera langsung tidak tersedia. Menggunakan kamera bawaan perangkat.";
-    setCameraError(msg);
-    setScanError(msg);
-    if (!denied) cameraInputRef.current?.click();
-  }
-};
+  }, [isCameraOpen]);
+
+  const startCamera = async () => {
+    setCameraError(null);
+    setScanError(null);
+
+    if (
+      typeof window === "undefined" ||
+      !window.isSecureContext ||
+      !navigator.mediaDevices?.getUserMedia
+    ) {
+      cameraInputRef.current?.click();
+      return;
+    }
+
+    try {
+      let stream: MediaStream;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: "environment" } },
+          audio: false,
+        });
+      } catch (err) {
+        if (err instanceof Error && err.name === "NotAllowedError") throw err;
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: true,
+          audio: false,
+        });
+      }
+      streamRef.current = stream;
+      setIsCameraOpen(true);
+    } catch (err) {
+      const denied = err instanceof Error && err.name === "NotAllowedError";
+      const msg = denied
+        ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
+        : "Kamera langsung tidak tersedia. Menggunakan kamera bawaan perangkat.";
+      setCameraError(msg);
+      setScanError(msg);
+      if (!denied) cameraInputRef.current?.click();
+    }
+  };
 
   const processImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -399,7 +334,9 @@ const startCamera = async () => {
             name: item.name,
             score: Math.round(item.score * 100),
             rawSimilarity: item.raw_similarity,
-            category: detail?.local_name ? `Nama Lokal: ${detail.local_name}` : "Motif Songket",
+            category: detail?.local_name
+              ? `Nama Lokal: ${detail.local_name}`
+              : "Motif Songket",
             origin: detail?.region || "Minangkabau • Sumatera Barat",
             description:
               detail?.philosophy ||
@@ -416,7 +353,10 @@ const startCamera = async () => {
               `Berasal dari tradisi tenun ${detail?.region || "Minangkabau"} dan diwariskan turun-temurun sebagai bagian dari busana adat dan upacara resmi.`,
             historicalValue:
               "Tinggi — mengandung dokumentasi visual filsafat dan struktur sosial masyarakat adat setempat.",
-            valueScore: Math.max(70, Math.min(96, Math.round(item.score * 100) + 12)),
+            valueScore: Math.max(
+              70,
+              Math.min(96, Math.round(item.score * 100) + 12)
+            ),
           };
         })
       );
@@ -473,7 +413,10 @@ const startCamera = async () => {
             `Berasal dari tradisi tenun ${res.motif.region} dan diwariskan turun-temurun sebagai bagian dari busana adat dan upacara resmi.`,
           historicalValue:
             "Tinggi — mengandung dokumentasi visual filsafat dan struktur sosial masyarakat adat setempat.",
-          valueScore: Math.max(72, Math.min(98, Math.round(res.confidence * 100))),
+          valueScore: Math.max(
+            72,
+            Math.min(98, Math.round(res.confidence * 100))
+          ),
           lowConfidence: res.low_confidence,
           mode: res.mode,
           related: relatedItems,
@@ -565,7 +508,9 @@ const startCamera = async () => {
       const res = await askMotif(activeResult.id, trimmed);
       setAskResult(res);
     } catch (err) {
-      setAskError(err instanceof Error ? err.message : "Gagal menjawab pertanyaan");
+      setAskError(
+        err instanceof Error ? err.message : "Gagal menjawab pertanyaan"
+      );
     } finally {
       setAskLoading(false);
     }
@@ -634,61 +579,47 @@ const startCamera = async () => {
   const badge = statusBadge(activeResult?.status ?? "matched");
 
   return (
-    <div className="min-h-screen bg-[#FAFAFA] text-[#18181B] font-sans antialiased">
-      {/* Minimal Top Header */}
-      <header className="bg-white/80 backdrop-blur-md border-b border-zinc-200/80 sticky top-0 z-10">
+    <div className="min-h-screen bg-transparent text-[#18181B] font-sans antialiased">
+      {/* Smooth Frosted Top Header synced with Animated Background */}
+      <header
+        className={`sticky top-0 z-10 border-b transition-all duration-500 ease-out will-change-[background-color,backdrop-filter,box-shadow] ${
+          isScrolled
+            ? "bg-[#FBF8F1]/65 backdrop-blur-xl backdrop-saturate-150 border-[#D8BE87]/45 shadow-[0_4px_24px_rgba(92,20,20,0.06)]"
+            : "bg-[#FBF8F1]/30 backdrop-blur-lg backdrop-saturate-125 border-[#D8BE87]/25 shadow-none"
+        }`}
+      >
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between gap-4">
           {/* Logo */}
           <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-9 h-9 rounded-xl bg-[#3B0D11] border border-[#C9A032]/40 flex items-center justify-center shadow-sm transition group-hover:scale-105">
-              <svg
-                viewBox="0 0 24 24"
-                className="w-5 h-5 text-[#E5C16C]"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.6"
-                aria-hidden="true"
-              >
-                <path d="M12 2.5L21.5 12L12 21.5L2.5 12L12 2.5Z" />
-                <path
-                  d="M12 7L17 12L12 17L7 12L12 7Z"
-                  fill="currentColor"
-                  fillOpacity="0.22"
-                />
-                <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
-              </svg>
-            </div>
-            <div>
-              <span className="font-display font-semibold text-lg tracking-tight text-zinc-900 block leading-none">
-                SongketLens
-              </span>
-              <span className="text-[11px] text-zinc-400 tracking-wide">
-                Sistem Preservasi Tekstil
-              </span>
-            </div>
+            <Image src="/logo2.png" width={220} height={220} alt="logo" />
           </Link>
 
           {/* Right Status & Navigation */}
           <div className="flex items-center gap-3">
-            {/* Live /health indicator */}
             {health && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-1 text-[11px] font-medium text-emerald-700">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 backdrop-blur-md border border-emerald-500/25 px-2.5 py-1 text-[11px] font-medium text-emerald-800 transition-colors duration-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
                 {health.mode.toUpperCase()} • {health.motifs} motif
               </span>
             )}
             {healthOffline && (
-              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-zinc-100 border border-zinc-200 px-2.5 py-1 text-[11px] font-medium text-zinc-500">
+              <span className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-[#FBF8F1]/45 backdrop-blur-md border border-[#D8BE87]/35 px-2.5 py-1 text-[11px] font-medium text-zinc-600 transition-colors duration-300">
                 <span className="w-1.5 h-1.5 rounded-full bg-zinc-400" />
                 API Offline
               </span>
             )}
 
-            <nav className="hidden md:flex items-center gap-4 text-xs font-medium text-zinc-500">
-              <Link href="/" className="text-zinc-900">
+            <nav className="hidden md:flex items-center gap-4 text-xs font-medium text-zinc-600">
+              <Link
+                href="/"
+                className="text-zinc-900 transition-colors duration-200"
+              >
                 Pindai
               </Link>
-              <Link href="/catalog" className="hover:text-zinc-900 transition">
+              <Link
+                href="/catalog"
+                className="hover:text-zinc-900 transition-colors duration-200"
+              >
                 Katalog
               </Link>
             </nav>
@@ -696,7 +627,7 @@ const startCamera = async () => {
             <Link
               href="/catalog"
               aria-label="Cari Motif"
-              className="p-2 text-zinc-400 hover:text-zinc-700 rounded-full hover:bg-zinc-100 transition"
+              className="p-2 text-zinc-500 hover:text-zinc-800 rounded-full hover:bg-[#FBF8F1]/50 transition-all duration-200"
             >
               <Search className="w-4 h-4" />
             </Link>
@@ -707,13 +638,13 @@ const startCamera = async () => {
       {/* Main Centered Hero Workspace */}
       <main className="max-w-5xl mx-auto px-6 py-10 md:py-14 space-y-6">
         {scanError && (
-          <div className="flex items-center gap-2.5 rounded-xl border border-amber-200 bg-amber-50/80 px-4 py-3 text-xs text-amber-800">
+          <div className="flex items-center gap-2.5 rounded-xl border border-amber-300/60 bg-amber-50/55 backdrop-blur-md px-4 py-3 text-xs text-amber-900 transition-all duration-300">
             <AlertCircle className="w-4 h-4 shrink-0 text-amber-600" />
             <span>{scanError}</span>
           </div>
         )}
 
-        {/* Always-mounted file & native camera inputs (sr-only for mobile compatibility) */}
+        {/* Always-mounted file & native camera inputs */}
         <input
           id="songket-file-input"
           ref={fileInputRef}
@@ -732,10 +663,12 @@ const startCamera = async () => {
           className="sr-only"
         />
 
-        {/* Guided Empty State (no motif selected yet) */}
+        {/* Guided Empty State */}
         {!activeResult && !isScanning && (
-          <section className="bg-white rounded-2xl border border-zinc-200/90 shadow-[0_8px_30px_rgb(0,0,0,0.03)] p-8 md:p-12 text-center space-y-8">
-            <div className="mx-auto w-16 h-16 rounded-2xl bg-[#FDF8EE] border border-[#E5C882] flex items-center justify-center shadow-sm">
+          <section
+            className={`${GLASS_CARD} rounded-2xl p-8 md:p-12 text-center space-y-8`}
+          >
+            <div className="mx-auto w-16 h-16 rounded-2xl bg-[#FDF8EE]/55 backdrop-blur-md border border-[#E5C882]/60 flex items-center justify-center shadow-sm">
               <Camera className="w-7 h-7 text-[#9E6F16]" />
             </div>
 
@@ -743,7 +676,7 @@ const startCamera = async () => {
               <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900">
                 Pindai Motif Songket Anda
               </h1>
-              <p className="text-sm text-zinc-500 leading-relaxed">
+              <p className="text-sm text-zinc-600 leading-relaxed">
                 Ambil foto kain songket menggunakan kamera atau pilih gambar dari
                 perangkat untuk mengidentifikasi motif, filosofi, perkiraan era,
                 dan nilai historisnya.
@@ -751,25 +684,25 @@ const startCamera = async () => {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-             <button
+              <button
                 type="button"
                 onClick={startCamera}
                 disabled={isScanning}
-                className="inline-flex items-center gap-2 text-sm font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-6 py-3 rounded-xl transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                className="inline-flex items-center gap-2 text-sm font-medium text-white bg-[#3B0D11]/95 hover:bg-[#521318] border border-[#3B0D11] px-6 py-3 rounded-xl transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               >
                 <Camera className="w-4 h-4 text-[#E5C16C]" />
                 Kamera
               </button>
               <label
                 htmlFor="songket-file-input"
-                className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-6 py-3 rounded-xl transition cursor-pointer"
+                className="inline-flex items-center gap-2 text-sm font-medium text-zinc-800 bg-[#FFFDF8]/50 hover:bg-[#FFFDF8]/80 backdrop-blur-md border border-[#D8BE87]/45 px-6 py-3 rounded-xl transition-all duration-300 ease-out hover:-translate-y-0.5 cursor-pointer"
               >
-                <Upload className="w-4 h-4 text-zinc-500" />
+                <Upload className="w-4 h-4 text-zinc-600" />
                 Pilih File Gambar
               </label>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-zinc-100 text-left">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-[#D8BE87]/35 text-left">
               {[
                 {
                   step: "01",
@@ -789,7 +722,7 @@ const startCamera = async () => {
               ].map((tip) => (
                 <div
                   key={tip.step}
-                  className="rounded-xl bg-zinc-50/80 border border-zinc-200/70 p-4 space-y-1.5"
+                  className={`${GLASS_SUBCARD} rounded-xl p-4 space-y-1.5 hover:bg-[#FBF8F1]/60 hover:-translate-y-0.5`}
                 >
                   <span className="text-[11px] font-semibold tracking-wider text-[#9E6F16]">
                     LANGKAH {tip.step}
@@ -797,7 +730,7 @@ const startCamera = async () => {
                   <h3 className="text-sm font-semibold text-zinc-900">
                     {tip.title}
                   </h3>
-                  <p className="text-xs text-zinc-500 leading-relaxed">
+                  <p className="text-xs text-zinc-600 leading-relaxed">
                     {tip.desc}
                   </p>
                 </div>
@@ -806,392 +739,395 @@ const startCamera = async () => {
           </section>
         )}
 
-        {/* Main Floating Split Card (shown during scan or when a result exists) */}
+        {/* Main Floating Split Card */}
         {(isScanning || activeResult) && (
-        <div className="bg-white rounded-2xl border border-zinc-200/90 shadow-[0_8px_30px_rgb(0,0,0,0.03)] p-6 md:p-8">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-            {/* Left Column: Square Thumbnail & Controls */}
-            <div className="md:col-span-5 flex flex-col gap-3.5">
-              <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900 border border-zinc-200">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={selectedImage || PLACEHOLDER_IMAGE}
-                  alt="Tekstil Songket Terpindai"
-                  onError={() => setSelectedImage(PLACEHOLDER_IMAGE)}
-                  className={`w-full h-full object-cover transition duration-500 ${
-                    isScanning ? "scale-105 blur-[1px]" : "scale-100"
-                  }`}
-                />
+          <div className={`${GLASS_CARD} rounded-2xl p-6 md:p-8`}>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              {/* Left Column: Square Thumbnail & Controls */}
+              <div className="md:col-span-5 flex flex-col gap-3.5">
+                <div className="relative aspect-square rounded-xl overflow-hidden bg-zinc-900/90 border border-[#D8BE87]/40 shadow-sm">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={selectedImage || PLACEHOLDER_IMAGE}
+                    alt="Tekstil Songket Terpindai"
+                    onError={() => setSelectedImage(PLACEHOLDER_IMAGE)}
+                    className={`w-full h-full object-cover transition duration-500 ease-out ${
+                      isScanning ? "scale-105 blur-[1px]" : "scale-100"
+                    }`}
+                  />
 
-                {/* Top Left Status Pill */}
-                <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-md flex items-center gap-1.5 border border-white/15">
-                  <Scan className="w-3 h-3 text-[#E5C16C]" />
-                  {isScanning ? "Memindai..." : badge.label}
-                </div>
-
-                {/* Minimal Center Crosshair */}
-                <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                  <div className="w-16 h-16 relative">
-                    <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/85" />
-                    <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-white/85" />
-                    <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-white/85" />
-                    <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/85" />
-                    <span className="absolute inset-0 flex items-center justify-center text-white/80 text-xs">
-                      +
-                    </span>
+                  <div className="absolute top-3 left-3 bg-black/55 backdrop-blur-md text-white text-[11px] font-medium px-2.5 py-1 rounded-md flex items-center gap-1.5 border border-white/15">
+                    <Scan className="w-3 h-3 text-[#E5C16C]" />
+                    {isScanning ? "Memindai..." : badge.label}
                   </div>
+
+                  <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                    <div className="w-16 h-16 relative">
+                      <span className="absolute top-0 left-0 w-3 h-3 border-t-2 border-l-2 border-white/85" />
+                      <span className="absolute top-0 right-0 w-3 h-3 border-t-2 border-r-2 border-white/85" />
+                      <span className="absolute bottom-0 left-0 w-3 h-3 border-b-2 border-l-2 border-white/85" />
+                      <span className="absolute bottom-0 right-0 w-3 h-3 border-b-2 border-r-2 border-white/85" />
+                      <span className="absolute inset-0 flex items-center justify-center text-white/80 text-xs">
+                        +
+                      </span>
+                    </div>
+                  </div>
+
+                  {isScanning && (
+                    <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                      <div className="animate-scan-line absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#E5C16C] to-transparent shadow-[0_0_16px_4px_rgba(229,193,108,0.65)]" />
+                      <div className="absolute inset-x-3 bottom-3 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 px-3 py-2 text-[11px] text-white/90">
+                        <p className="font-medium text-[#E5C16C]">
+                          {SCAN_STEPS[scanStep]}
+                        </p>
+                        <div className="mt-1.5 h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                          <div
+                            className="h-full bg-[#E5C16C] transition-all duration-300 ease-out"
+                            style={{
+                              width: `${((scanStep + 1) / SCAN_STEPS.length) * 100}%`,
+                            }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div className="absolute top-3 right-3 w-4 h-4 border-t border-r border-white/60" />
+                  <div className="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-white/60" />
+                  <div className="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-white/60" />
                 </div>
 
-                {/* Animated Gold Laser Scan Line */}
-                {isScanning && (
-                  <div className="pointer-events-none absolute inset-0 overflow-hidden">
-                    <div className="animate-scan-line absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#E5C16C] to-transparent shadow-[0_0_16px_4px_rgba(229,193,108,0.65)]" />
-                    <div className="absolute inset-x-3 bottom-3 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 px-3 py-2 text-[11px] text-white/90">
-                      <p className="font-medium text-[#E5C16C]">{SCAN_STEPS[scanStep]}</p>
-                      <div className="mt-1.5 h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                {/* Bottom Upload & Live Camera Control Row */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={startCamera}
+                      disabled={isScanning}
+                      className="inline-flex items-center gap-2 text-xs font-medium text-white bg-[#3B0D11]/95 hover:bg-[#521318] border border-[#3B0D11] px-3.5 py-2 rounded-lg transition-all duration-200 cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
+                    >
+                      <Camera className="w-4 h-4 text-[#E5C16C]" />
+                      Kamera
+                    </button>
+                    <label
+                      htmlFor="songket-file-input"
+                      className={`inline-flex items-center gap-2 text-xs font-medium text-zinc-800 bg-[#FFFDF8]/50 hover:bg-[#FFFDF8]/80 backdrop-blur-md border border-[#D8BE87]/45 px-3.5 py-2 rounded-lg transition-all duration-200 cursor-pointer ${
+                        isScanning ? "opacity-50 pointer-events-none" : ""
+                      }`}
+                    >
+                      <Upload className="w-3.5 h-3.5 text-zinc-600" />
+                      {isScanning ? "Memproses..." : "Pilih File"}
+                    </label>
+                  </div>
+                  <span className="text-[11px] text-zinc-500">
+                    Akurasi: {accuracyLabel}
+                  </span>
+                </div>
+              </div>
+
+              {/* Right Column: Clean Result Breakdown */}
+              <div className="md:col-span-7 flex flex-col justify-between space-y-5">
+                {!activeResult ? (
+                  <div className="space-y-4 py-6">
+                    <span className="inline-flex items-center gap-1.5 bg-[#FDF8EE]/60 backdrop-blur-md text-[#9E6F16] border border-[#E5C882]/60 text-xs font-medium px-3 py-1 rounded-full">
+                      <Scan className="w-3.5 h-3.5 animate-pulse" />
+                      Menganalisis Citra...
+                    </span>
+                    <h2 className="font-display text-2xl md:text-3xl font-semibold text-zinc-900">
+                      {SCAN_STEPS[scanStep]}
+                    </h2>
+                    <p className="text-sm text-zinc-600">
+                      Harap tunggu sebentar, sistem sedang mencocokkan struktur
+                      pola songket dengan basis data arsip.
+                    </p>
+                    <div className="space-y-2.5 pt-2">
+                      <div className="h-2.5 w-3/4 rounded-full bg-[#D8BE87]/30 animate-pulse" />
+                      <div className="h-2.5 w-full rounded-full bg-[#D8BE87]/25 animate-pulse" />
+                      <div className="h-2.5 w-5/6 rounded-full bg-[#D8BE87]/30 animate-pulse" />
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span
+                        className={`inline-flex items-center gap-1.5 border text-xs font-medium px-2.5 py-1 rounded-full ${badge.className}`}
+                      >
+                        <CheckCircle2 className="w-3.5 h-3.5" />
+                        {activeResult.confidence}% Akurasi
+                      </span>
+                      <span className="bg-[#FBF8F1]/55 backdrop-blur-md border border-[#D8BE87]/35 text-zinc-700 text-xs font-medium px-3 py-1 rounded-full">
+                        {activeResult.category}
+                      </span>
+                      {typeof activeResult.rawSimilarity === "number" && (
+                        <span className="bg-[#FBF8F1]/45 backdrop-blur-md border border-[#D8BE87]/30 text-zinc-600 text-[11px] tabular-nums px-2.5 py-1 rounded-full">
+                          Sim: {activeResult.rawSimilarity.toFixed(3)}
+                        </span>
+                      )}
+                      {activeResult.mode && (
+                        <span className="bg-[#FBF8F1]/45 backdrop-blur-md border border-[#D8BE87]/30 text-zinc-600 text-[11px] px-2.5 py-1 rounded-full">
+                          {activeResult.mode === "clip" ? "CLIP" : "Mode Demo"}
+                        </span>
+                      )}
+                    </div>
+
+                    <div>
+                      <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900">
+                        {activeResult.motif}
+                      </h1>
+                      <p className="mt-1.5 text-xs text-zinc-600 flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-zinc-500" />
+                        {activeResult.origin}
+                        {activeResult.scanId
+                          ? ` • Scan #${activeResult.scanId}`
+                          : ""}
+                      </p>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <div className="w-full h-1.5 bg-[#D8BE87]/25 rounded-full overflow-hidden">
                         <div
-                          className="h-full bg-[#E5C16C] transition-all duration-300"
+                          className={`h-full rounded-full transition-all duration-700 ease-out ${
+                            activeResult.status === "not_songket"
+                              ? "bg-red-500"
+                              : activeResult.status === "low_confidence"
+                              ? "bg-amber-500"
+                              : "bg-[#B58322]"
+                          }`}
                           style={{
-                            width: `${((scanStep + 1) / SCAN_STEPS.length) * 100}%`,
+                            width: `${Math.min(
+                              100,
+                              Math.max(0, activeResult.confidence)
+                            )}%`,
                           }}
                         />
                       </div>
                     </div>
-                  </div>
-                )}
 
-                {/* Minimal Corner Frame */}
-                <div className="absolute top-3 right-3 w-4 h-4 border-t border-r border-white/60" />
-                <div className="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-white/60" />
-                <div className="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-white/60" />
-              </div>
-
-              {/* Bottom Upload & Live Camera Control Row */}
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={startCamera}
-                    disabled={isScanning}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
-                  >
-                    <Camera className="w-4 h-4 text-[#E5C16C]" />
-                    Kamera
-                  </button>
-                  <label
-                    htmlFor="songket-file-input"
-                    className={`inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer ${
-                      isScanning ? "opacity-50 pointer-events-none" : ""
-                    }`}
-                  >
-                    <Upload className="w-3.5 h-3.5 text-zinc-500" />
-                    {isScanning ? "Memproses..." : "Pilih File"}
-                  </label>
-                </div>
-                <span className="text-[11px] text-zinc-400">
-                  Akurasi: {accuracyLabel}
-                </span>
-              </div>
-            </div>
-
-            {/* Right Column: Clean Result Breakdown */}
-            <div className="md:col-span-7 flex flex-col justify-between space-y-5">
-              {!activeResult ? (
-                <div className="space-y-4 py-6">
-                  <span className="inline-flex items-center gap-1.5 bg-[#FDF8EE] text-[#9E6F16] border border-[#F0DFB4] text-xs font-medium px-3 py-1 rounded-full">
-                    <Scan className="w-3.5 h-3.5 animate-pulse" />
-                    Menganalisis Citra...
-                  </span>
-                  <h2 className="font-display text-2xl md:text-3xl font-semibold text-zinc-900">
-                    {SCAN_STEPS[scanStep]}
-                  </h2>
-                  <p className="text-sm text-zinc-500">
-                    Harap tunggu sebentar, sistem sedang mencocokkan struktur pola
-                    songket dengan basis data arsip.
-                  </p>
-                  <div className="space-y-2.5 pt-2">
-                    <div className="h-2.5 w-3/4 rounded-full bg-zinc-100 animate-pulse" />
-                    <div className="h-2.5 w-full rounded-full bg-zinc-100 animate-pulse" />
-                    <div className="h-2.5 w-5/6 rounded-full bg-zinc-100 animate-pulse" />
-                  </div>
-                </div>
-              ) : (
-                <>
-              {/* Top Badges */}
-              <div className="flex flex-wrap items-center gap-2">
-                <span
-                  className={`inline-flex items-center gap-1.5 border text-xs font-medium px-2.5 py-1 rounded-full ${badge.className}`}
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  {activeResult.confidence}% Akurasi
-                </span>
-                <span className="bg-zinc-100 text-zinc-600 text-xs font-medium px-3 py-1 rounded-full">
-                  {activeResult.category}
-                </span>
-                {typeof activeResult.rawSimilarity === "number" && (
-                  <span className="bg-zinc-50 border border-zinc-200 text-zinc-500 text-[11px] tabular-nums px-2.5 py-1 rounded-full">
-                    Sim: {activeResult.rawSimilarity.toFixed(3)}
-                  </span>
-                )}
-                {activeResult.mode && (
-                  <span className="bg-zinc-100 text-zinc-500 text-[11px] px-2.5 py-1 rounded-full">
-                    {activeResult.mode === "clip" ? "CLIP" : "Mode Demo"}
-                  </span>
-                )}
-              </div>
-
-              {/* Title & Location */}
-              <div>
-                <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900">
-                  {activeResult.motif}
-                </h1>
-                <p className="mt-1.5 text-xs text-zinc-500 flex items-center gap-1.5">
-                  <MapPin className="w-3.5 h-3.5 text-zinc-400" />
-                  {activeResult.origin}
-                  {activeResult.scanId ? ` • Scan #${activeResult.scanId}` : ""}
-                </p>
-              </div>
-
-              {/* Single-Line Confidence Bar */}
-              <div className="space-y-1.5">
-                <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-                  <div
-                    className={`h-full rounded-full transition-all duration-500 ${
-                      activeResult.status === "not_songket"
-                        ? "bg-red-500"
-                        : activeResult.status === "low_confidence"
-                        ? "bg-amber-500"
-                        : "bg-[#B58322]"
-                    }`}
-                    style={{
-                      width: `${Math.min(100, Math.max(0, activeResult.confidence))}%`,
-                    }}
-                  />
-                </div>
-              </div>
-
-              {/* Philosophy / Description */}
-              <p className="text-sm leading-relaxed text-zinc-600">
-                {activeResult.description}
-              </p>
-
-              {/* Technique & Material Metadata */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                <div className="flex items-start gap-3 rounded-xl bg-zinc-50/80 border border-zinc-200/70 p-3.5">
-                  <Layers className="w-4 h-4 text-[#B58322] mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                      Teknik Tenun
+                    <p className="text-sm leading-relaxed text-zinc-700">
+                      {activeResult.description}
                     </p>
-                    <p className="text-xs font-medium text-zinc-800 mt-0.5">
-                      {activeResult.technique}
-                    </p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3 rounded-xl bg-zinc-50/80 border border-zinc-200/70 p-3.5">
-                  <Sparkles className="w-4 h-4 text-[#B58322] mt-0.5 shrink-0" />
-                  <div>
-                    <p className="text-[11px] font-medium text-zinc-400 uppercase tracking-wider">
-                      Material / Ciri
-                    </p>
-                    <p className="text-xs font-medium text-zinc-800 mt-0.5 line-clamp-2">
-                      {activeResult.material}
-                    </p>
-                  </div>
-                </div>
-              </div>
 
-              {/* Action Row */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-zinc-100">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setSaved((prev) => !prev)}
-                    className={`inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-lg border transition cursor-pointer ${
-                      saved
-                        ? "bg-[#FDF8EE] text-[#9E6F16] border-[#E5C882]"
-                        : "bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800"
-                    }`}
-                  >
-                    <Bookmark
-                      className={`w-3.5 h-3.5 ${saved ? "fill-[#9E6F16]" : ""}`}
-                    />
-                    {saved ? "Tersimpan" : "Simpan Arsip"}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadReport}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer"
-                  >
-                    <Download className="w-3.5 h-3.5 text-zinc-500" />
-                    Unduh Data
-                  </button>
-                  <button
-                    type="button"
-                    onClick={resetScan}
-                    className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 px-2 py-2 transition cursor-pointer"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" />
-                    Pindai Ulang
-                  </button>
-                </div>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                      <div
+                        className={`${GLASS_SUBCARD} flex items-start gap-3 rounded-xl p-3.5 hover:bg-[#FBF8F1]/60`}
+                      >
+                        <Layers className="w-4 h-4 text-[#B58322] mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+                            Teknik Tenun
+                          </p>
+                          <p className="text-xs font-medium text-zinc-900 mt-0.5">
+                            {activeResult.technique}
+                          </p>
+                        </div>
+                      </div>
+                      <div
+                        className={`${GLASS_SUBCARD} flex items-start gap-3 rounded-xl p-3.5 hover:bg-[#FBF8F1]/60`}
+                      >
+                        <Sparkles className="w-4 h-4 text-[#B58322] mt-0.5 shrink-0" />
+                        <div>
+                          <p className="text-[11px] font-medium text-zinc-500 uppercase tracking-wider">
+                            Material / Ciri
+                          </p>
+                          <p className="text-xs font-medium text-zinc-900 mt-0.5 line-clamp-2">
+                            {activeResult.material}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
 
-                {activeResult.id && (
-                  <Link
-                    href={`/motif/${activeResult.id}`}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#9E6F16] hover:text-[#7B5510] transition"
-                  >
-                    Detail Motif
-                    <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
+                    <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#D8BE87]/35">
+                      <div className="flex flex-wrap items-center gap-2.5">
+                        <button
+                          type="button"
+                          onClick={() => setSaved((prev) => !prev)}
+                          className={`inline-flex items-center gap-2 text-xs font-medium px-4 py-2 rounded-lg border transition-all duration-200 cursor-pointer ${
+                            saved
+                              ? "bg-[#FDF8EE]/75 text-[#9E6F16] border-[#E5C882]"
+                              : "bg-zinc-900/95 text-white border-zinc-900 hover:bg-zinc-800"
+                          }`}
+                        >
+                          <Bookmark
+                            className={`w-3.5 h-3.5 ${
+                              saved ? "fill-[#9E6F16]" : ""
+                            }`}
+                          />
+                          {saved ? "Tersimpan" : "Simpan Arsip"}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={handleDownloadReport}
+                          className="inline-flex items-center gap-2 text-xs font-medium text-zinc-800 bg-[#FFFDF8]/50 hover:bg-[#FFFDF8]/80 backdrop-blur-md border border-[#D8BE87]/45 px-3.5 py-2 rounded-lg transition-all duration-200 cursor-pointer"
+                        >
+                          <Download className="w-3.5 h-3.5 text-zinc-600" />
+                          Unduh Data
+                        </button>
+                        <button
+                          type="button"
+                          onClick={resetScan}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 px-2 py-2 transition-colors duration-200 cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          Pindai Ulang
+                        </button>
+                      </div>
+
+                      {activeResult.id && (
+                        <Link
+                          href={`/motif/${activeResult.id}`}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#9E6F16] hover:text-[#7B5510] transition-colors duration-200"
+                        >
+                          Detail Motif
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      )}
+                    </div>
+                  </>
                 )}
               </div>
-                </>
-              )}
             </div>
           </div>
-        </div>
         )}
 
-        {/* Guardrail: Peringatan Akurasi Rendah / Bukan Songket */}
+        {/* Guardrail Warning */}
         {activeResult &&
           (activeResult.status === "not_songket" ||
             activeResult.lowConfidence ||
             activeResult.confidence < 50) && (
-          <div
-            className={`animate-fade-slide-up flex items-start gap-3 rounded-xl border px-4 py-3.5 text-xs ${
-              activeResult.status === "not_songket"
-                ? "border-red-200 bg-red-50/90 text-red-900"
-                : "border-amber-200 bg-amber-50/90 text-amber-900"
-            }`}
-          >
-            <ShieldAlert
-              className={`w-4 h-4 shrink-0 mt-0.5 ${
+            <div
+              className={`animate-fade-slide-up flex items-start gap-3 rounded-xl border backdrop-blur-xl px-4 py-3.5 text-xs transition-all duration-300 ${
                 activeResult.status === "not_songket"
-                  ? "text-red-600"
-                  : "text-amber-600"
+                  ? "border-red-300/60 bg-red-50/55 text-red-950"
+                  : "border-amber-300/60 bg-amber-50/55 text-amber-950"
               }`}
-            />
-            <div className="space-y-0.5">
-              <p className="font-semibold">
-                {activeResult.status === "not_songket"
-                  ? "Guardrail: Gambar Terdeteksi Bukan Songket"
-                  : "Guardrail: Keyakinan Deteksi Rendah"}
-              </p>
-              <p className="opacity-90 leading-relaxed">
-                Sistem tidak cukup yakin bahwa gambar ini merupakan motif songket
-                yang jelas. Pastikan objek berupa kain songket, dekatkan kamera ke
-                pola motif, dan hindari pantulan cahaya berlebih sebelum memindai
-                ulang.
-              </p>
+            >
+              <ShieldAlert
+                className={`w-4 h-4 shrink-0 mt-0.5 ${
+                  activeResult.status === "not_songket"
+                    ? "text-red-600"
+                    : "text-amber-600"
+                }`}
+              />
+              <div className="space-y-0.5">
+                <p className="font-semibold">
+                  {activeResult.status === "not_songket"
+                    ? "Guardrail: Gambar Terdeteksi Bukan Songket"
+                    : "Guardrail: Keyakinan Deteksi Rendah"}
+                </p>
+                <p className="opacity-90 leading-relaxed">
+                  Sistem tidak cukup yakin bahwa gambar ini merupakan motif
+                  songket yang jelas. Pastikan objek berupa kain songket,
+                  dekatkan kamera ke pola motif, dan hindari pantulan cahaya
+                  berlebih sebelum memindai ulang.
+                </p>
+              </div>
             </div>
-          </div>
-        )}
+          )}
 
         {/* Animated Pattern Analysis & Historical Value Section */}
         {activeResult && (
-        <section key={analysisKey} className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
-              Analisa Pola & Nilai Historis
-            </h2>
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
-              <ShieldCheck className="w-3 h-3" />
-              Guardrail Aktif • Referensi Arsip
-            </span>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div
-              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
-              style={{ animationDelay: "40ms" }}
-            >
-              <div className="flex items-center gap-2 text-[#9E6F16]">
-                <Scan className="w-4 h-4" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider">
-                  Penjelasan Pola
-                </h3>
-              </div>
-              <p className="text-sm text-zinc-700 leading-relaxed">
-                {activeResult.patternNotes}
-              </p>
+          <section key={analysisKey} className="space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
+                Analisa Pola & Nilai Historis
+              </h2>
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 bg-emerald-500/10 backdrop-blur-md border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
+                <ShieldCheck className="w-3 h-3" />
+                Guardrail Aktif • Referensi Arsip
+              </span>
             </div>
 
-            <div
-              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
-              style={{ animationDelay: "120ms" }}
-            >
-              <div className="flex items-center gap-2 text-[#9E6F16]">
-                <Clock className="w-4 h-4" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider">
-                  Perkiraan Tahun / Era Pembuatan
-                </h3>
-              </div>
-              <p className="text-base font-semibold text-zinc-900">
-                {activeResult.era}
-              </p>
-              <p className="text-[11px] text-zinc-400">
-                Estimasi berdasarkan gaya motif & arsip tradisi tenun (bukan uji
-                karbon laboratorium).
-              </p>
-            </div>
-
-            <div
-              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
-              style={{ animationDelay: "200ms" }}
-            >
-              <div className="flex items-center gap-2 text-[#9E6F16]">
-                <BookOpen className="w-4 h-4" />
-                <h3 className="text-xs font-semibold uppercase tracking-wider">
-                  Sejarah Singkat
-                </h3>
-              </div>
-              <p className="text-sm text-zinc-700 leading-relaxed">
-                {activeResult.history}
-              </p>
-            </div>
-
-            <div
-              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-3 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
-              style={{ animationDelay: "280ms" }}
-            >
-              <div className="flex items-center justify-between gap-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div
+                className={`animate-fade-slide-up ${GLASS_CARD} rounded-xl p-5 space-y-2 hover:bg-[#FFFDF8]/60 hover:-translate-y-0.5`}
+                style={{ animationDelay: "40ms" }}
+              >
                 <div className="flex items-center gap-2 text-[#9E6F16]">
-                  <Landmark className="w-4 h-4" />
+                  <Scan className="w-4 h-4" />
                   <h3 className="text-xs font-semibold uppercase tracking-wider">
-                    Nilai Historis
+                    Penjelasan Pola
                   </h3>
                 </div>
-                <span className="text-xs font-semibold tabular-nums text-[#9E6F16] bg-[#FDF8EE] border border-[#F0DFB4] px-2 py-0.5 rounded-full">
-                  Indeks {activeResult.valueScore}/100
-                </span>
+                <p className="text-sm text-zinc-700 leading-relaxed">
+                  {activeResult.patternNotes}
+                </p>
               </div>
-              <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#C9A032] to-[#9E6F16] rounded-full transition-all duration-700"
-                  style={{ width: `${activeResult.valueScore}%` }}
-                />
+
+              <div
+                className={`animate-fade-slide-up ${GLASS_CARD} rounded-xl p-5 space-y-2 hover:bg-[#FFFDF8]/60 hover:-translate-y-0.5`}
+                style={{ animationDelay: "120ms" }}
+              >
+                <div className="flex items-center gap-2 text-[#9E6F16]">
+                  <Clock className="w-4 h-4" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider">
+                    Perkiraan Tahun / Era Pembuatan
+                  </h3>
+                </div>
+                <p className="text-base font-semibold text-zinc-900">
+                  {activeResult.era}
+                </p>
+                <p className="text-[11px] text-zinc-500">
+                  Estimasi berdasarkan gaya motif & arsip tradisi tenun (bukan
+                  uji karbon laboratorium).
+                </p>
               </div>
-              <p className="text-sm text-zinc-700 leading-relaxed">
-                {activeResult.historicalValue}
-              </p>
+
+              <div
+                className={`animate-fade-slide-up ${GLASS_CARD} rounded-xl p-5 space-y-2 hover:bg-[#FFFDF8]/60 hover:-translate-y-0.5`}
+                style={{ animationDelay: "200ms" }}
+              >
+                <div className="flex items-center gap-2 text-[#9E6F16]">
+                  <BookOpen className="w-4 h-4" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider">
+                    Sejarah Singkat
+                  </h3>
+                </div>
+                <p className="text-sm text-zinc-700 leading-relaxed">
+                  {activeResult.history}
+                </p>
+              </div>
+
+              <div
+                className={`animate-fade-slide-up ${GLASS_CARD} rounded-xl p-5 space-y-3 hover:bg-[#FFFDF8]/60 hover:-translate-y-0.5`}
+                style={{ animationDelay: "280ms" }}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[#9E6F16]">
+                    <Landmark className="w-4 h-4" />
+                    <h3 className="text-xs font-semibold uppercase tracking-wider">
+                      Nilai Historis
+                    </h3>
+                  </div>
+                  <span className="text-xs font-semibold tabular-nums text-[#9E6F16] bg-[#FDF8EE]/65 border border-[#E5C882]/60 px-2 py-0.5 rounded-full">
+                    Indeks {activeResult.valueScore}/100
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-[#D8BE87]/25 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-gradient-to-r from-[#C9A032] to-[#9E6F16] rounded-full transition-all duration-700 ease-out"
+                    style={{ width: `${activeResult.valueScore}%` }}
+                  />
+                </div>
+                <p className="text-sm text-zinc-700 leading-relaxed">
+                  {activeResult.historicalValue}
+                </p>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
         )}
 
-        {/* RAG Q&A Section (POST /motifs/{motif_id}/ask) */}
+        {/* RAG Q&A Section */}
         {activeResult?.id && (
-          <section className="bg-white rounded-2xl border border-zinc-200/90 p-5 md:p-6 space-y-4 shadow-[0_4px_20px_rgb(0,0,0,0.02)]">
+          <section className={`${GLASS_CARD} rounded-2xl p-5 md:p-6 space-y-4`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-[#9E6F16]" />
-                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
+                <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-800">
                   Tanya Budaya (RAG) — {activeResult.motif}
                 </h2>
               </div>
               {askResult && (
-                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-zinc-100 text-zinc-600">
+                <span className="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-[#FBF8F1]/55 border border-[#D8BE87]/35 text-zinc-700">
                   {askResult.mode === "gemini" ? "Gemini RAG" : "Arsip Lokal"}
                 </span>
               )}
@@ -1204,7 +1140,7 @@ const startCamera = async () => {
                   type="button"
                   onClick={() => handleAskSubmit(q)}
                   disabled={askLoading}
-                  className="text-[11px] font-medium text-zinc-600 bg-zinc-50 hover:bg-[#FDF8EE] hover:text-[#9E6F16] hover:border-[#E5C882] border border-zinc-200 px-3 py-1.5 rounded-full transition cursor-pointer disabled:opacity-50"
+                  className="text-[11px] font-medium text-zinc-700 bg-[#FBF8F1]/45 hover:bg-[#FDF8EE]/75 hover:text-[#9E6F16] hover:border-[#E5C882] border border-[#D8BE87]/35 backdrop-blur-md px-3 py-1.5 rounded-full transition-all duration-200 cursor-pointer disabled:opacity-50"
                 >
                   {q}
                 </button>
@@ -1225,29 +1161,27 @@ const startCamera = async () => {
                 placeholder="Tanyakan makna, asal daerah, atau ciri visual motif ini..."
                 minLength={2}
                 maxLength={300}
-                className="flex-1 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40 focus:border-[#C9A032]"
+                className="flex-1 rounded-lg border border-[#D8BE87]/40 bg-[#FFFDF8]/50 backdrop-blur-md px-3.5 py-2 text-sm text-zinc-900 placeholder:text-zinc-500 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40 focus:border-[#C9A032] focus:bg-[#FFFDF8]/75"
               />
               <button
                 type="submit"
                 disabled={askLoading || question.trim().length < 2}
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#3B0D11] hover:bg-[#521318] text-white text-xs font-medium px-4 py-2 transition cursor-pointer disabled:opacity-50"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-[#3B0D11]/95 hover:bg-[#521318] text-white text-xs font-medium px-4 py-2 transition-all duration-200 cursor-pointer disabled:opacity-50"
               >
                 <Send className="w-3.5 h-3.5 text-[#E5C16C]" />
                 {askLoading ? "Mencari..." : "Tanya"}
               </button>
             </form>
 
-            {askError && (
-              <p className="text-xs text-red-600">{askError}</p>
-            )}
+            {askError && <p className="text-xs text-red-700">{askError}</p>}
 
             {askResult && (
-              <div className="animate-fade-slide-up rounded-xl bg-[#FDF8EE]/60 border border-[#F0DFB4] p-4 space-y-2">
+              <div className="animate-fade-slide-up rounded-xl bg-[#FDF8EE]/55 backdrop-blur-md border border-[#E5C882]/50 p-4 space-y-2">
                 <p className="text-sm text-zinc-800 leading-relaxed">
                   {askResult.answer}
                 </p>
                 {askResult.sources.length > 0 && (
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-zinc-600">
                     Sumber: {askResult.sources.join(", ")}
                   </p>
                 )}
@@ -1256,12 +1190,12 @@ const startCamera = async () => {
           </section>
         )}
 
-        {/* Feedback / Correction Card (POST /scan/{scan_id}/feedback) */}
+        {/* Feedback / Correction Card */}
         {activeResult?.scanId && (
-          <section className="bg-white rounded-2xl border border-zinc-200/90 p-5 md:p-6 space-y-3 shadow-[0_4px_20px_rgb(0,0,0,0.02)]">
+          <section className={`${GLASS_CARD} rounded-2xl p-5 md:p-6 space-y-3`}>
             <div className="flex items-center gap-2">
               <Flag className="w-4 h-4 text-[#9E6F16]" />
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-700">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-800">
                 Koreksi Hasil Pemindaian #{activeResult.scanId}
               </h2>
             </div>
@@ -1272,7 +1206,7 @@ const startCamera = async () => {
               <select
                 value={feedbackMotifId}
                 onChange={(e) => setFeedbackMotifId(e.target.value)}
-                className="sm:col-span-4 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-800 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40"
+                className="sm:col-span-4 rounded-lg border border-[#D8BE87]/40 bg-[#FFFDF8]/50 backdrop-blur-md px-3 py-2 text-xs text-zinc-800 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40 focus:bg-[#FFFDF8]/75"
               >
                 <option value="">-- Pilih motif yang benar --</option>
                 {catalogMotifs.map((m) => (
@@ -1287,18 +1221,18 @@ const startCamera = async () => {
                 onChange={(e) => setFeedbackNote(e.target.value)}
                 maxLength={300}
                 placeholder="Catatan tambahan (opsional)..."
-                className="sm:col-span-6 rounded-lg border border-zinc-200 bg-zinc-50/70 px-3 py-2 text-xs text-zinc-800 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40"
+                className="sm:col-span-6 rounded-lg border border-[#D8BE87]/40 bg-[#FFFDF8]/50 backdrop-blur-md px-3 py-2 text-xs text-zinc-800 placeholder:text-zinc-500 transition-all duration-200 focus:outline-none focus:ring-2 focus:ring-[#C9A032]/40 focus:bg-[#FFFDF8]/75"
               />
               <button
                 type="submit"
                 disabled={feedbackSaving}
-                className="sm:col-span-2 rounded-lg bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-medium px-3 py-2 transition cursor-pointer disabled:opacity-50"
+                className="sm:col-span-2 rounded-lg bg-zinc-900/95 hover:bg-zinc-800 text-white text-xs font-medium px-3 py-2 transition-all duration-200 cursor-pointer disabled:opacity-50"
               >
                 {feedbackSaving ? "Menyimpan..." : "Kirim"}
               </button>
             </form>
             {feedbackMessage && (
-              <p className="text-xs text-emerald-700">{feedbackMessage}</p>
+              <p className="text-xs text-emerald-800">{feedbackMessage}</p>
             )}
           </section>
         )}
@@ -1307,12 +1241,12 @@ const startCamera = async () => {
         {activeResult && activeResult.related.length > 0 && (
           <section className="space-y-3">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Kemungkinan & Motif Terkait
               </h2>
               <Link
                 href="/catalog"
-                className="text-xs font-medium text-zinc-500 hover:text-zinc-900 transition"
+                className="text-xs font-medium text-zinc-600 hover:text-zinc-900 transition-colors duration-200"
               >
                 Lihat semua katalog →
               </Link>
@@ -1327,22 +1261,24 @@ const startCamera = async () => {
                     key={item.id}
                     type="button"
                     onClick={() => handleSelectRelated(item)}
-                    className={`text-left rounded-xl border p-4 transition cursor-pointer ${
+                    className={`text-left rounded-xl border backdrop-blur-xl p-4 transition-all duration-300 ease-out cursor-pointer hover:-translate-y-0.5 ${
                       isSelected
-                        ? "bg-[#FDF8EE]/70 border-[#E5C882] shadow-sm"
-                        : "bg-white border-zinc-200/90 hover:border-zinc-300 hover:shadow-sm"
+                        ? "bg-[#FDF8EE]/65 border-[#E5C882] shadow-[0_8px_24px_rgba(181,131,34,0.12)]"
+                        : "bg-[#FFFDF8]/40 border-[#D8BE87]/35 hover:bg-[#FFFDF8]/60 hover:border-[#D8BE87]/65 hover:shadow-[0_8px_24px_rgba(92,20,20,0.06)]"
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-semibold text-zinc-900">
                         {item.name}
                       </span>
-                      <span className="text-xs font-medium tabular-nums text-[#9E6F16] bg-[#FDF8EE] border border-[#F0DFB4] px-2 py-0.5 rounded-full">
+                      <span className="text-xs font-medium tabular-nums text-[#9E6F16] bg-[#FDF8EE]/70 border border-[#E5C882]/60 px-2 py-0.5 rounded-full">
                         {item.score}%
                       </span>
                     </div>
-                    <p className="text-[11px] text-zinc-500 mt-1">{item.category}</p>
-                    <p className="text-xs text-zinc-600 mt-2 line-clamp-2">
+                    <p className="text-[11px] text-zinc-600 mt-1">
+                      {item.category}
+                    </p>
+                    <p className="text-xs text-zinc-700 mt-2 line-clamp-2">
                       {item.description}
                     </p>
                   </button>
@@ -1352,12 +1288,12 @@ const startCamera = async () => {
           </section>
         )}
 
-        {/* Scan History Section (GET /history) */}
+        {/* Scan History Section */}
         <section className="space-y-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
-              <History className="w-3.5 h-3.5 text-zinc-400" />
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              <History className="w-3.5 h-3.5 text-zinc-500" />
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-500">
                 Riwayat Pemindaian (SQLite)
               </h2>
             </div>
@@ -1365,7 +1301,7 @@ const startCamera = async () => {
               type="button"
               onClick={refreshHistory}
               disabled={historyLoading}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-500 hover:text-zinc-900 transition cursor-pointer disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-600 hover:text-zinc-900 transition-colors duration-200 cursor-pointer disabled:opacity-50"
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 ${historyLoading ? "animate-spin" : ""}`}
@@ -1375,24 +1311,26 @@ const startCamera = async () => {
           </div>
 
           {history.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-zinc-200 bg-white/60 px-4 py-6 text-center text-xs text-zinc-400">
+            <div className="rounded-xl border border-dashed border-[#D8BE87]/55 bg-[#FFFDF8]/35 backdrop-blur-lg px-4 py-6 text-center text-xs text-zinc-600 transition-all duration-300">
               Belum ada riwayat pemindaian tersimpan di server.
             </div>
           ) : (
-            <div className="bg-white rounded-xl border border-zinc-200/90 divide-y divide-zinc-100 overflow-hidden">
+            <div
+              className={`${GLASS_CARD} rounded-xl divide-y divide-[#D8BE87]/25 overflow-hidden`}
+            >
               {history.map((item) => {
                 const st = statusBadge(item.status);
                 return (
                   <div
                     key={item.id}
-                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs"
+                    className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-xs hover:bg-[#FFFDF8]/35 transition-colors duration-200"
                   >
                     <div className="space-y-0.5">
                       <p className="font-medium text-zinc-900">
                         #{item.id} •{" "}
                         {item.predicted_motif_name || "Tidak teridentifikasi"}
                       </p>
-                      <p className="text-[11px] text-zinc-400">
+                      <p className="text-[11px] text-zinc-500">
                         {new Date(item.created_at).toLocaleString("id-ID")} •{" "}
                         {item.mode.toUpperCase()} • Sim:{" "}
                         {item.raw_similarity.toFixed(3)}
@@ -1403,7 +1341,7 @@ const startCamera = async () => {
                       </p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="tabular-nums font-medium text-zinc-600">
+                      <span className="tabular-nums font-medium text-zinc-700">
                         {Math.round(item.confidence * 100)}%
                       </span>
                       <span
@@ -1423,12 +1361,12 @@ const startCamera = async () => {
       {/* Live Camera Capture Modal */}
       {isCameraOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4 transition-opacity duration-300"
           role="dialog"
           aria-modal="true"
           aria-label="Kamera Pemindai Songket"
         >
-          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-zinc-950 border border-white/15 shadow-2xl">
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-zinc-950/95 border border-white/15 shadow-2xl">
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
               <div className="flex items-center gap-2 text-white">
                 <Aperture className="w-4 h-4 text-[#E5C16C]" />
@@ -1440,7 +1378,7 @@ const startCamera = async () => {
                 type="button"
                 onClick={stopCamera}
                 aria-label="Tutup Kamera"
-                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition-colors duration-200 cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1473,14 +1411,14 @@ const startCamera = async () => {
                 <button
                   type="button"
                   onClick={stopCamera}
-                  className="text-xs font-medium text-zinc-300 hover:text-white px-3 py-2 rounded-lg transition cursor-pointer"
+                  className="text-xs font-medium text-zinc-300 hover:text-white px-3 py-2 rounded-lg transition-colors duration-200 cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={capturePhoto}
-                  className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-950 bg-[#E5C16C] hover:bg-[#d8b35e] px-4 py-2 rounded-lg transition cursor-pointer"
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-950 bg-[#E5C16C] hover:bg-[#d8b35e] px-4 py-2 rounded-lg transition-colors duration-200 cursor-pointer"
                 >
                   <Camera className="w-3.5 h-3.5" />
                   Ambil Foto

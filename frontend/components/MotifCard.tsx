@@ -8,7 +8,7 @@ export default function MotifCard({ motif }: { motif: Motif }) {
   return (
     <Link
       href={`/motif/${motif.id}`}
-      className="group block overflow-hidden rounded-2xl border border-zinc-200/90 bg-white shadow-[0_4px_20px_rgb(0,0,0,0.02)] transition hover:border-[#E5C882] hover:shadow-md"
+      className="group block overflow-hidden rounded-2xl border border-[#E6D7BA] bg-[#FFFDF8]/90 backdrop-blur-sm shadow-[0_4px_20px_rgba(92,20,20,0.04)] transition hover:border-[#C9A032] hover:shadow-md"
     >
       <div className="relative h-44 w-full overflow-hidden bg-maroon-100">
         {imageUrl ? (
