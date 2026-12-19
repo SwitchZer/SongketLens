@@ -68,10 +68,10 @@ SongketLens menggunakan pipeline AI dua tahap agar hasil identifikasi lebih akur
 ## Instalasi dan Konfigurasi
 
 ### 1. Clone Repositori
-```bash
-git clone [https://github.com/SwitchZer/SongketLens.git](https://github.com/SwitchZer/SongketLens.git)
+<pre><code>
+git clone <a href="https://github.com/SwitchZer/SongketLens.git">https://github.com/SwitchZer/SongketLens.git</a>
 cd SongketLens
-```
+</code></pre>
 
 ### 2. Setup Backend (FastAPI)
 ```bash
@@ -109,9 +109,9 @@ npm install
 ```
 
 Salin `frontend/.env.example` menjadi `frontend/.env.local`:
-```env
-BACKEND_URL=[http://127.0.0.1:8000](http://127.0.0.1:8000)
-```
+<pre><code>
+BACKEND_URL=<a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>
+</code></pre>
 Browser mengakses API melalui `/api/*` yang diteruskan secara otomatis oleh `frontend/next.config.mjs` ke `BACKEND_URL`, sehingga tidak menimbulkan masalah CORS atau *mixed content* saat dibuka lewat HTTPS tunnel (`cloudflared`).
 
 ## Menjalankan Produk
@@ -135,9 +135,9 @@ npm run build
 npm run start
 ```
 Akses aplikasi di `http://localhost:3000`. Untuk uji kamera dari HP melalui `cloudflared`:
-```bash
-cloudflared tunnel --url [http://127.0.0.1:3000](http://127.0.0.1:3000)
-```
+<pre><code>
+cloudflared tunnel --url <a href="http://127.0.0.1:3000">http://127.0.0.1:3000</a>
+</code></pre>
 
 ## Ringkasan Endpoint API
 | Method & Path | Fungsi |
