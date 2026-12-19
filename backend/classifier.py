@@ -16,7 +16,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageOps, UnidentifiedImageError
 
-REFERENCE_DIR = Path(__file__).parent / "reference"
+REFERENCE_DIR = Path(__file__).parent / "data" / "reference"
 ALLOWED_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp"}
 USE_CLIP = os.getenv("USE_CLIP") == "1"
 

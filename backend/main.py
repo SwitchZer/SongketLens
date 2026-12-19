@@ -5,7 +5,14 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
+from dotenv import load_dotenv
+load_dotenv()
+
+import db
 import classifier
+
+from pydantic import BaseModel, Field
+import rag
 
 DATA_FILE = Path(__file__).parent / "data" / "motifs.json"
 MOTIFS = {m["id"]: m for m in json.loads(DATA_FILE.read_text(encoding="utf-8"))}
@@ -18,6 +25,8 @@ raw_origins = os.getenv("CORS_ORIGINS", "*")
 ALLOWED_ORIGINS = ["*"] if raw_origins.strip() == "*" else [o.strip() for o in raw_origins.split(",")]
 
 app = FastAPI(title="SongketLens API", version="0.2.0")
+
+db.init_db()
 
 app.add_middleware(
         CORSMiddleware,
@@ -89,12 +98,57 @@ async def scan(file: UploadFile = File(...)):
         for r in ranked[:3]
     ]
 
+    matched_motif = None if is_not_songket else MOTIFS[best["id"]]
+    scan_id = db.save_scan(
+            status=status,
+        predicted_motif_id=matched_motif["id"] if matched_motif else None,
+        predicted_motif_name=matched_motif["name"] if matched_motif else None,
+        confidence=round(best["score"], 4),
+        raw_similarity=raw_sim,
+        mode="clip" if classifier.USE_CLIP else "mock",
+    )
+
     return {
-            "status": status,
-        "motif": None if is_not_songket else MOTIFS[best["id"]],
+            "scan_id": scan_id,
+        "status": status,
+        "motif": matched_motif,
         "confidence": round(best["score"], 4),
         "raw_similarity": raw_sim,
         "low_confidence": is_low_conf or is_not_songket,
         "top3": top3,
         "mode": "clip" if classifier.USE_CLIP else "mock",
     }
+
+class AskRequest(BaseModel):
+    question: str = Field(..., min_length=2, max_length=300)
+
+
+@app.post("/motifs/{motif_id}/ask")
+def ask_motif(motif_id: str, payload: AskRequest):
+    motif = MOTIFS.get(motif_id)
+    if not motif:
+        raise HTTPException(404, "Motif tidak ditemukan")
+    return rag.answer_question(motif, payload.question.strip())
+
+class FeedbackRequest(BaseModel):
+    corrected_motif_id: str | None = None
+    note: str | None = Field(default=None, max_length=300)
+
+
+@app.get("/history")
+def get_history(limit: int = 20):
+    return db.list_scans(limit=limit)
+
+
+@app.post("/scan/{scan_id}/feedback")
+def submit_feedback(scan_id: int, payload: FeedbackRequest):
+    if payload.corrected_motif_id and payload.corrected_motif_id not in MOTIFS:
+        raise HTTPException(400, "corrected_motif_id tidak valid")
+    updated = db.save_feedback(
+            scan_id=scan_id,
+        corrected_motif_id=payload.corrected_motif_id,
+        note=(payload.note or "").strip() or None,
+    )
+    if not updated:
+        raise HTTPException(404, "Scan tidak ditemukan")
+    return updated
