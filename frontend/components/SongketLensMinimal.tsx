@@ -869,15 +869,15 @@ const startCamera = async () => {
               {/* Bottom Upload & Live Camera Control Row */}
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <label
-                    htmlFor="songket-camera-input"
-                    className={`inline-flex items-center gap-2 text-xs font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-3.5 py-2 rounded-lg transition cursor-pointer ${
-                      isScanning ? "opacity-50 pointer-events-none" : ""
-                    }`}
+                  <button
+                    type="button"
+                    onClick={startCamera}
+                    disabled={isScanning}
+                    className="inline-flex items-center gap-2 text-xs font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
                   >
-                    <Camera className="w-3.5 h-3.5 text-[#E5C16C]" />
+                    <Camera className="w-4 h-4 text-[#E5C16C]" />
                     Kamera
-                  </label>
+                  </button>
                   <label
                     htmlFor="songket-file-input"
                     className={`inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer ${
