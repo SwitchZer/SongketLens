@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import {
   Camera,
@@ -15,8 +15,17 @@ import {
   Scan,
   AlertCircle,
   ArrowUpRight,
+  Clock,
+  Landmark,
+  ShieldAlert,
+  ShieldCheck,
+  BookOpen,
+  Upload,
+  X,
+  Aperture,
 } from "lucide-react";
 import { shrinkImage, scanImage, getMotif } from "@/lib/api";
+import Image from "next/image";
 
 type RelatedMotif = {
   id: string;
@@ -27,6 +36,11 @@ type RelatedMotif = {
   description: string;
   technique: string;
   material: string;
+  patternNotes: string;
+  era: string;
+  history: string;
+  historicalValue: string;
+  valueScore: number;
 };
 
 type ActiveResult = {
@@ -38,10 +52,24 @@ type ActiveResult = {
   description: string;
   technique: string;
   material: string;
+  patternNotes: string;
+  era: string;
+  history: string;
+  historicalValue: string;
+  valueScore: number;
   lowConfidence?: boolean;
   mode?: "mock" | "clip";
   related: RelatedMotif[];
 };
+
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB guardrail
+
+const SCAN_STEPS = [
+  "Memvalidasi format & kualitas citra...",
+  "Mendeteksi geometri & struktur pola...",
+  "Menganalisis teknik tenun & benang...",
+  "Mencocokkan arsip sejarah & nilai historis...",
+];
 
 const INITIAL_RESULT: ActiveResult = {
   id: "pucuk-rebung",
@@ -53,6 +81,14 @@ const INITIAL_RESULT: ActiveResult = {
     "Melambangkan tunas bambu yang tumbuh kokoh ke atas, bermakna kemaslahatan hidup yang bermanfaat bagi sesama sejak usia muda hingga tua. Motif wajib pada tumpal dan kepala kain Songket Minangkabau.",
   technique: "Pakan Tambahan (Songket)",
   material: "Benang Emas & Sutra",
+  patternNotes:
+    "Tersusun dari deretan segitiga sama kaki berulang dengan puncak meruncing ke atas, membentuk ritme simetris yang mengunci bidang pinggir dan kepala kain.",
+  era: "Abad ke-18 – 19 (Tradisi Klasik)",
+  history:
+    "Berkembang pesat pada masa kerajaan Minangkabau dan pusat tenun nagari seperti Pandai Sikek serta Silungkang sebagai penanda status adat pada upacara perkawinan dan pelantikan penghulu.",
+  historicalValue:
+    "Sangat tinggi — menjadi arsip visual filsafat 'Alam Takambang Jadi Guru' yang diwariskan lintas generasi melalui tradisi lisan dan tenun tangan.",
+  valueScore: 95,
   related: [
     {
       id: "saik-kalamai",
@@ -64,6 +100,14 @@ const INITIAL_RESULT: ActiveResult = {
         "Terinspirasi dari potongan kue wajik (kalamai) khas Minangkabau, melambangkan ketelitian, kehati-hatian dalam bertindak, dan keselarasan hidup bermasyarakat.",
       technique: "Songket Balapak",
       material: "Benang Emas & Katun",
+      patternNotes:
+        "Pola belah ketupat diagonal yang saling bersisian rapat sehingga menciptakan efek kisi geometris berirama pada badan kain.",
+      era: "Abad ke-19 (Periode Nagari)",
+      history:
+        "Muncul sebagai motif pengisi bidang tengah songket upacara untuk menyeimbangkan dominasi motif tumpal di tepian kain.",
+      historicalValue:
+        "Tinggi — merekam kearifan kuliner dan tata krama sosial masyarakat Minangkabau dalam bentuk visual tenun.",
+      valueScore: 86,
     },
     {
       id: "saluak-laka",
@@ -75,6 +119,14 @@ const INITIAL_RESULT: ActiveResult = {
         "Bentuk anyaman rotan penyangga periuk yang saling bertautan erat, melambangkan ikatan kekerabatan yang kuat dan musyawarah mufakat.",
       technique: "Songket Batabua",
       material: "Benang Makau & Sutra",
+      patternNotes:
+        "Garis lengkung dan silang bersambung menyerupai lilitan anyaman melingkar tanpa ujung putus.",
+      era: "Abad ke-19 – awal ke-20",
+      history:
+        "Banyak ditenun di kawasan Pandai Sikek sebagai penghubung antar-motif utama pada selendang dan kain balapak.",
+      historicalValue:
+        "Tinggi — melambangkan ketahanan sistem kekerabatan matrilineal dan gotong royong dalam masyarakat adat.",
+      valueScore: 82,
     },
     {
       id: "kaluak-paku",
@@ -86,6 +138,14 @@ const INITIAL_RESULT: ActiveResult = {
         "Terinspirasi dari lengkungan daun pakis muda yang melingkar ke dalam dan ke luar, melambangkan tanggung jawab pemimpin membimbing keluarga dan masyarakat.",
       technique: "Pakan Tambahan (Songket)",
       material: "Benang Emas & Sutra Merah",
+      patternNotes:
+        "Motif spiral teratur yang berhadapan searah, membingkai pinggiran kain dengan kesan dinamis dan luwes.",
+      era: "Abad ke-19 (Silungkang)",
+      history:
+        "Diadaptasi dari ukiran rumah gadang ke dalam medium tenun untuk memperkuat pesan kepemimpinan adat Minang.",
+      historicalValue:
+        "Tinggi — menjadi jembatan estetika antara seni ukir kayu tradisional dan kriya tekstil songket.",
+      valueScore: 84,
     },
   ],
 };
@@ -110,21 +170,89 @@ const PLACEHOLDER_IMAGE =
 export default function SongketLensMinimal() {
   const [selectedImage, setSelectedImage] = useState<string>(PLACEHOLDER_IMAGE);
   const [isScanning, setIsScanning] = useState(false);
+  const [scanStep, setScanStep] = useState(0);
   const [saved, setSaved] = useState(false);
   const [scanError, setScanError] = useState<string | null>(null);
+  const [analysisKey, setAnalysisKey] = useState(0);
+  const [isCameraOpen, setIsCameraOpen] = useState(false);
+  const [cameraError, setCameraError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
 
   const [activeResult, setActiveResult] = useState<ActiveResult>(INITIAL_RESULT);
 
-  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
+  const stopCamera = () => {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+    setIsCameraOpen(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((track) => track.stop());
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isCameraOpen && videoRef.current && streamRef.current) {
+      videoRef.current.srcObject = streamRef.current;
+    }
+  }, [isCameraOpen]);
+
+  const startCamera = async () => {
+    setCameraError(null);
+    setScanError(null);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setScanError(
+        "Kamera langsung tidak didukung di browser ini. Gunakan tombol Pilih File sebagai alternatif."
+      );
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "environment" } },
+        audio: false,
+      });
+      streamRef.current = stream;
+      setIsCameraOpen(true);
+    } catch (err) {
+      const msg =
+        err instanceof Error && err.name === "NotAllowedError"
+          ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
+          : "Tidak dapat mengakses kamera. Pastikan perangkat memiliki kamera dan tidak sedang dipakai aplikasi lain.";
+      setCameraError(msg);
+      setScanError(msg);
+    }
+  };
+
+  const processImageFile = async (file: File) => {
+    // Guardrail 1: Format file harus berupa gambar
+    if (!file.type.startsWith("image/")) {
+      setScanError("Guardrail: File ditolak. Hanya format gambar (JPG, PNG, WebP) yang diperbolehkan.");
+      return;
+    }
+
+    // Guardrail 2: Ukuran file maksimal 10 MB
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+      setScanError("Guardrail: Ukuran gambar melebihi batas maksimal 10 MB. Silakan kompres atau pilih foto lain.");
+      return;
+    }
 
     const previewUrl = URL.createObjectURL(file);
     setSelectedImage(previewUrl);
     setSaved(false);
     setScanError(null);
     setIsScanning(true);
+    setScanStep(0);
+
+    const stepTimer = window.setInterval(() => {
+      setScanStep((prev) => (prev < SCAN_STEPS.length - 1 ? prev + 1 : prev));
+    }, 450);
 
     try {
       const small = await shrinkImage(file);
@@ -146,6 +274,14 @@ export default function SongketLensMinimal() {
               "Motif tradisional Songket Minangkabau.",
             technique: "Pakan Tambahan (Songket)",
             material: detail?.visual_cues || "Benang Emas & Sutra",
+            patternNotes:
+              detail?.visual_cues ||
+              "Pola geometris berulang khas tenun songket Minangkabau yang tersusun simetris.",
+            era: "Abad ke-18 – 19 (Estimasi Arsip)",
+            history: `Berasal dari tradisi tenun ${detail?.region || "Minangkabau"} dan diwariskan turun-temurun sebagai bagian dari busana adat dan upacara resmi.`,
+            historicalValue:
+              "Tinggi — mengandung dokumentasi visual filsafat dan struktur sosial masyarakat adat setempat.",
+            valueScore: Math.max(70, Math.min(96, Math.round(item.score * 100) + 12)),
           };
         })
       );
@@ -161,10 +297,19 @@ export default function SongketLensMinimal() {
         description: res.motif.philosophy,
         technique: "Pakan Tambahan (Songket)",
         material: res.motif.visual_cues || "Benang Emas & Sutra",
+        patternNotes:
+          res.motif.visual_cues ||
+          "Pola geometris berulang khas tenun songket Minangkabau yang tersusun simetris.",
+        era: "Abad ke-18 – 19 (Estimasi Arsip)",
+        history: `Berasal dari tradisi tenun ${res.motif.region} dan diwariskan turun-temurun sebagai bagian dari busana adat dan upacara resmi.`,
+        historicalValue:
+          "Tinggi — mengandung dokumentasi visual filsafat dan struktur sosial masyarakat adat setempat.",
+        valueScore: Math.max(72, Math.min(98, Math.round(res.confidence * 100))),
         lowConfidence: res.low_confidence,
         mode: res.mode,
         related: relatedItems,
       });
+      setAnalysisKey((k) => k + 1);
     } catch (err) {
       setScanError(
         err instanceof Error
@@ -172,9 +317,39 @@ export default function SongketLensMinimal() {
           : "Gagal terhubung ke server pemindai. Menampilkan data referensi."
       );
     } finally {
+      window.clearInterval(stepTimer);
       setIsScanning(false);
-      e.target.value = "";
     }
+  };
+
+  const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    await processImageFile(file);
+    e.target.value = "";
+  };
+
+  const capturePhoto = async () => {
+    const video = videoRef.current;
+    if (!video || !video.videoWidth || !video.videoHeight) return;
+
+    const canvas = document.createElement("canvas");
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+    const blob = await new Promise<Blob | null>((resolve) =>
+      canvas.toBlob((b) => resolve(b), "image/jpeg", 0.9)
+    );
+    stopCamera();
+    if (!blob) return;
+
+    const file = new File([blob], `camera-scan-${Date.now()}.jpg`, {
+      type: "image/jpeg",
+    });
+    await processImageFile(file);
   };
 
   const handleSelectRelated = (item: RelatedMotif) => {
@@ -188,8 +363,14 @@ export default function SongketLensMinimal() {
       description: item.description,
       technique: item.technique,
       material: item.material,
+      patternNotes: item.patternNotes,
+      era: item.era,
+      history: item.history,
+      historicalValue: item.historicalValue,
+      valueScore: item.valueScore,
       lowConfidence: item.score < 35,
     }));
+    setAnalysisKey((k) => k + 1);
     setSaved(false);
   };
 
@@ -228,17 +409,16 @@ export default function SongketLensMinimal() {
       <header className="bg-white/80 backdrop-blur-md border-b border-zinc-200/80 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           {/* Logo */}
-          <Link href="/" className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-[#FDF8EE] border border-[#E5C882] flex items-center justify-center text-[#B58322] font-bold text-sm">
-              ❖
-            </div>
+          <Link href="/" className="flex items-center gap-3 group">
+
             <div>
-              <span className="font-semibold text-base tracking-tight text-zinc-900 block leading-none">
+              <Image src="/logo2.png" alt="Logo" width={220} height={220} />
+              {/* <span className="font-display font-semibold text-lg tracking-tight text-zinc-900 block leading-none">
                 SongketLens
               </span>
-              <span className="text-[11px] text-zinc-400">
+              <span className="text-[11px] text-zinc-400 tracking-wide">
                 Sistem Preservasi Tekstil
-              </span>
+              </span> */}
             </div>
           </Link>
 
@@ -326,33 +506,59 @@ export default function SongketLensMinimal() {
                   </div>
                 </div>
 
+                {/* Animated Gold Laser Scan Line */}
+                {isScanning && (
+                  <div className="pointer-events-none absolute inset-0 overflow-hidden">
+                    <div className="animate-scan-line absolute left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-[#E5C16C] to-transparent shadow-[0_0_16px_4px_rgba(229,193,108,0.65)]" />
+                    <div className="absolute inset-x-3 bottom-3 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 px-3 py-2 text-[11px] text-white/90">
+                      <p className="font-medium text-[#E5C16C]">{SCAN_STEPS[scanStep]}</p>
+                      <div className="mt-1.5 h-1 w-full rounded-full bg-white/15 overflow-hidden">
+                        <div
+                          className="h-full bg-[#E5C16C] transition-all duration-300"
+                          style={{ width: `${((scanStep + 1) / SCAN_STEPS.length) * 100}%` }}
+                        />
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Minimal Corner Frame */}
                 <div className="absolute top-3 right-3 w-4 h-4 border-t border-r border-white/60" />
                 <div className="absolute bottom-3 left-3 w-4 h-4 border-b border-l border-white/60" />
                 <div className="absolute bottom-3 right-3 w-4 h-4 border-b border-r border-white/60" />
               </div>
 
-              {/* Bottom Upload Control Row */}
-              <div className="flex items-center justify-between gap-2">
+              {/* Bottom Upload & Live Camera Control Row */}
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <input
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"
-                  capture="environment"
                   onChange={handleImageChange}
                   className="hidden"
                 />
-                <button
-                  type="button"
-                  onClick={() => fileInputRef.current?.click()}
-                  disabled={isScanning}
-                  className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50"
-                >
-                  <Camera className="w-3.5 h-3.5 text-zinc-500" />
-                  {isScanning ? "Memproses..." : "Ganti Gambar"}
-                </button>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={startCamera}
+                    disabled={isScanning}
+                    className="inline-flex items-center gap-2 text-xs font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50"
+                  >
+                    <Camera className="w-3.5 h-3.5 text-[#E5C16C]" />
+                    Kamera
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => fileInputRef.current?.click()}
+                    disabled={isScanning}
+                    className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50"
+                  >
+                    <Upload className="w-3.5 h-3.5 text-zinc-500" />
+                    {isScanning ? "Memproses..." : "Pilih File"}
+                  </button>
+                </div>
                 <span className="text-[11px] text-zinc-400">
-                  Akurasi pemindaian: {accuracyLabel}
+                  Akurasi: {accuracyLabel}
                 </span>
               </div>
             </div>
@@ -377,7 +583,7 @@ export default function SongketLensMinimal() {
 
               {/* Title & Location */}
               <div>
-                <h1 className="text-2xl md:text-3xl font-bold tracking-tight text-zinc-900">
+                <h1 className="font-display text-3xl md:text-4xl font-semibold tracking-tight text-zinc-900">
                   {activeResult.motif}
                 </h1>
                 <p className="mt-1.5 text-xs text-zinc-500 flex items-center gap-1.5">
@@ -466,6 +672,117 @@ export default function SongketLensMinimal() {
           </div>
         </div>
 
+        {/* Guardrail: Peringatan Akurasi Rendah */}
+        {(activeResult.lowConfidence || activeResult.confidence < 50) && (
+          <div className="animate-fade-slide-up flex items-start gap-3 rounded-xl border border-amber-200 bg-amber-50/90 px-4 py-3.5 text-xs text-amber-900">
+            <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600 mt-0.5" />
+            <div className="space-y-0.5">
+              <p className="font-semibold">Guardrail: Keyakinan Deteksi Rendah</p>
+              <p className="text-amber-800/90 leading-relaxed">
+                Sistem tidak cukup yakin bahwa gambar ini merupakan motif songket yang jelas.
+                Pastikan objek berupa kain songket, dekatkan kamera ke pola motif, dan hindari
+                pantulan cahaya berlebih sebelum memindai ulang.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Animated Pattern Analysis & Historical Value Section */}
+        <section
+          key={analysisKey}
+          className="space-y-3"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xs font-semibold uppercase tracking-wider text-zinc-400">
+              Analisa Pola & Nilai Historis
+            </h2>
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 rounded-full">
+              <ShieldCheck className="w-3 h-3" />
+              Guardrail Aktif • Referensi Arsip
+            </span>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Penjelasan Pola */}
+            <div
+              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
+              style={{ animationDelay: "40ms" }}
+            >
+              <div className="flex items-center gap-2 text-[#9E6F16]">
+                <Scan className="w-4 h-4" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider">
+                  Penjelasan Pola
+                </h3>
+              </div>
+              <p className="text-sm text-zinc-700 leading-relaxed">
+                {activeResult.patternNotes}
+              </p>
+            </div>
+
+            {/* Perkiraan Tahun / Era */}
+            <div
+              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
+              style={{ animationDelay: "120ms" }}
+            >
+              <div className="flex items-center gap-2 text-[#9E6F16]">
+                <Clock className="w-4 h-4" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider">
+                  Perkiraan Tahun / Era Pembuatan
+                </h3>
+              </div>
+              <p className="text-base font-semibold text-zinc-900">
+                {activeResult.era}
+              </p>
+              <p className="text-[11px] text-zinc-400">
+                Estimasi berdasarkan gaya motif & arsip tradisi tenun (bukan uji karbon laboratorium).
+              </p>
+            </div>
+
+            {/* Sejarah */}
+            <div
+              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-2 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
+              style={{ animationDelay: "200ms" }}
+            >
+              <div className="flex items-center gap-2 text-[#9E6F16]">
+                <BookOpen className="w-4 h-4" />
+                <h3 className="text-xs font-semibold uppercase tracking-wider">
+                  Sejarah Singkat
+                </h3>
+              </div>
+              <p className="text-sm text-zinc-700 leading-relaxed">
+                {activeResult.history}
+              </p>
+            </div>
+
+            {/* Nilai Historis */}
+            <div
+              className="animate-fade-slide-up bg-white rounded-xl border border-zinc-200/90 p-5 space-y-3 shadow-[0_4px_20px_rgb(0,0,0,0.02)]"
+              style={{ animationDelay: "280ms" }}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[#9E6F16]">
+                  <Landmark className="w-4 h-4" />
+                  <h3 className="text-xs font-semibold uppercase tracking-wider">
+                    Nilai Historis
+                  </h3>
+                </div>
+                <span className="text-xs font-semibold tabular-nums text-[#9E6F16] bg-[#FDF8EE] border border-[#F0DFB4] px-2 py-0.5 rounded-full">
+                  Indeks {activeResult.valueScore}/100
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-zinc-100 rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-gradient-to-r from-[#C9A032] to-[#9E6F16] rounded-full transition-all duration-700"
+                  style={{ width: `${activeResult.valueScore}%` }}
+                />
+              </div>
+              <p className="text-sm text-zinc-700 leading-relaxed">
+                {activeResult.historicalValue}
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Related Motifs Section */}
         {activeResult.related.length > 0 && (
           <section className="space-y-3">
@@ -515,6 +832,77 @@ export default function SongketLensMinimal() {
           </section>
         )}
       </main>
+
+      {/* Live Camera Capture Modal */}
+      {isCameraOpen && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-4"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Kamera Pemindai Songket"
+        >
+          <div className="w-full max-w-lg overflow-hidden rounded-2xl bg-zinc-950 border border-white/15 shadow-2xl">
+            <div className="flex items-center justify-between px-4 py-3 border-b border-white/10">
+              <div className="flex items-center gap-2 text-white">
+                <Aperture className="w-4 h-4 text-[#E5C16C]" />
+                <span className="text-xs font-medium tracking-wide">
+                  Arahkan Kamera ke Motif Songket
+                </span>
+              </div>
+              <button
+                type="button"
+                onClick={stopCamera}
+                aria-label="Tutup Kamera"
+                className="p-1.5 rounded-lg text-zinc-400 hover:text-white hover:bg-white/10 transition cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="relative aspect-[4/3] bg-black">
+              <video
+                ref={videoRef}
+                autoPlay
+                playsInline
+                muted
+                className="w-full h-full object-cover"
+              />
+              {/* Framing Guide */}
+              <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <div className="w-48 h-48 relative">
+                  <span className="absolute top-0 left-0 w-5 h-5 border-t-2 border-l-2 border-[#E5C16C]" />
+                  <span className="absolute top-0 right-0 w-5 h-5 border-t-2 border-r-2 border-[#E5C16C]" />
+                  <span className="absolute bottom-0 left-0 w-5 h-5 border-b-2 border-l-2 border-[#E5C16C]" />
+                  <span className="absolute bottom-0 right-0 w-5 h-5 border-b-2 border-r-2 border-[#E5C16C]" />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 px-4 py-3.5 bg-zinc-900">
+              <span className="text-[11px] text-zinc-400">
+                {cameraError || "Pastikan pencahayaan merata dan pola terlihat jelas."}
+              </span>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={stopCamera}
+                  className="text-xs font-medium text-zinc-300 hover:text-white px-3 py-2 rounded-lg transition cursor-pointer"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={capturePhoto}
+                  className="inline-flex items-center gap-2 text-xs font-semibold text-zinc-950 bg-[#E5C16C] hover:bg-[#d8b35e] px-4 py-2 rounded-lg transition cursor-pointer"
+                >
+                  <Camera className="w-3.5 h-3.5" />
+                  Ambil Foto
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

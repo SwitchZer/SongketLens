@@ -10,7 +10,8 @@ const config: Config = {
         gold: { 300: "#f0d58a", 400: "#e3bc55", 500: "#c9a032", 600: "#a8821f" },
       },
       fontFamily: {
-        display: ["Georgia", "serif"],
+        sans: ["var(--font-sans)", "system-ui", "sans-serif"],
+        display: ["var(--font-display)", "Georgia", "serif"],
       },
     },
   },
