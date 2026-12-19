@@ -98,7 +98,21 @@ async def scan(file: UploadFile = File(...)):
         for r in ranked[:3]
     ]
 
-    matched_motif = None if is_not_songket else MOTIFS[best["id"]]
+    candidate_motifs = [MOTIFS[r["id"]] for r in ranked[:3]]
+    vision_result = {
+            "best_id": None,
+        "explanation": None,
+        "vision_mode": "skipped",
+    }
+    if not is_not_songket:
+        vision_result = rag.explain_scan(
+                image_bytes=data,
+            mime_type=file.content_type or "image/jpeg",
+            candidates=candidate_motifs,
+            status=status,
+        )
+
+    matched_motif = None if is_not_songket else MOTIFS[vision_result["best_id"]]
     scan_id = db.save_scan(
             status=status,
         predicted_motif_id=matched_motif["id"] if matched_motif else None,
@@ -116,6 +130,8 @@ async def scan(file: UploadFile = File(...)):
         "raw_similarity": raw_sim,
         "low_confidence": is_low_conf or is_not_songket,
         "top3": top3,
+        "visual_explanation": vision_result["explanation"],
+        "vision_mode": vision_result["vision_mode"],
         "mode": "clip" if classifier.USE_CLIP else "mock",
     }
 
