@@ -1,21 +1,38 @@
 import Link from "next/link";
 import { MapPin } from "lucide-react";
-import type { Motif } from "@/lib/api";
+import { getMotifImage, type Motif } from "@/lib/api";
 
 export default function MotifCard({ motif }: { motif: Motif }) {
+  const imageUrl = getMotifImage(motif.id);
+
   return (
     <Link
       href={`/motif/${motif.id}`}
-      className="block rounded-2xl border border-gold-300 bg-white p-4 shadow-sm transition hover:shadow-md"
+      className="group block overflow-hidden rounded-2xl border border-[#E6D7BA] bg-[#FFFDF8]/90 backdrop-blur-sm shadow-[0_4px_20px_rgba(92,20,20,0.04)] transition hover:border-[#C9A032] hover:shadow-md"
     >
-      <div className="mb-3 flex h-28 items-center justify-center rounded-xl bg-maroon-100 font-display text-3xl text-maroon-600">
-        {motif.name.charAt(0)}
+      <div className="relative h-44 w-full overflow-hidden bg-maroon-100">
+        {imageUrl ? (
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
+            src={imageUrl}
+            alt={motif.name}
+            className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center font-display text-3xl text-maroon-600">
+            {motif.name.charAt(0)}
+          </div>
+        )}
       </div>
-      <h3 className="font-display text-lg text-maroon-700">{motif.name}</h3>
-      <p className="mt-1 line-clamp-2 text-sm text-stone-600">{motif.short_meaning}</p>
-      <p className="mt-2 flex items-center gap-1 text-xs text-stone-500">
-        <MapPin size={12} /> {motif.region.split(",")[0]}
-      </p>
+      <div className="p-4">
+        <h3 className="font-display text-lg font-semibold text-zinc-900 group-hover:text-[#9E6F16] transition">
+          {motif.name}
+        </h3>
+        <p className="mt-1 line-clamp-2 text-sm text-zinc-600">{motif.short_meaning}</p>
+        <p className="mt-2.5 flex items-center gap-1 text-xs text-zinc-500">
+          <MapPin size={12} className="text-[#B58322]" /> {motif.region.split(",")[0]}
+        </p>
+      </div>
     </Link>
   );
 }

@@ -138,6 +138,25 @@ export async function getMotif(id: string): Promise<Motif | null> {
   return res.json();
 }
 
+// Map backend motif IDs to image files located in frontend/public/
+const MOTIF_IMAGE_MAP: Record<string, string> = {
+  "pucuk-rebung": "/Pucuk%20Rebung.jpg",
+  "itik-pulang-patang": "/itikpp.jpg",
+  "saik-kalamai": "/Saik%20Kalamai.jpg",
+  "kaluak-paku": "/Kaluak%20Paku.jpg",
+  "tampuk-manggis": "/Tampuk%20Manggis.jpg",
+  "batang-pinang": "/Batang%20Pinang.jpg",
+  "bungo-lado": "/Bungo%20Lado.jpg",
+  "bungo-padi": "/Bungo%20Padi.jpg",
+  "daun-bodi": "/Daun%20Bodi.jpg",
+  "daun-lado": "/Daun%20Lado.png",
+  "ramo-ramo": "/Ramo%20Ramo.jpg",
+};
+
+export function getMotifImage(motifId: string): string | null {
+  return MOTIF_IMAGE_MAP[motifId] || null;
+}
+
 // Shrink big phone photos before upload (faster on venue Wi-Fi).
 export async function shrinkImage(file: File, maxSide = 1280): Promise<File> {
   const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });

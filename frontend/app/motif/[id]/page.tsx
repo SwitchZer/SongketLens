@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, MapPin } from "lucide-react";
-import { getMotif } from "@/lib/api";
+import { getMotif, getMotifImage } from "@/lib/api";
 
 export const dynamic = "force-dynamic";
 
@@ -9,12 +9,24 @@ export default async function MotifPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const motif = await getMotif(id);
   if (!motif) notFound();
+  const imageUrl = getMotifImage(motif.id);
 
   return (
     <div className="max-w-3xl mx-auto px-6 py-10 space-y-6">
       <Link href="/catalog" className="flex items-center gap-1 text-sm text-stone-500 hover:text-maroon-700">
         <ArrowLeft size={14} /> Katalog
       </Link>
+
+      {imageUrl && (
+        <div className="overflow-hidden rounded-2xl border border-zinc-200 bg-zinc-900">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={imageUrl}
+            alt={motif.name}
+            className="max-h-80 w-full object-cover"
+          />
+        </div>
+      )}
 
       <header>
         <h1 className="font-display text-4xl text-maroon-700">{motif.name}</h1>
