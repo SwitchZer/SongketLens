@@ -293,13 +293,13 @@ export default function SongketLensMinimal() {
   const processImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
       setScanError(
-        "Guardrail: File ditolak. Hanya format gambar (JPG, PNG, WebP) yang diperbolehkan."
+        "File ditolak. Hanya format gambar (JPG, PNG, WebP) yang diperbolehkan."
       );
       return;
     }
     if (file.size > MAX_FILE_SIZE_BYTES) {
       setScanError(
-        "Guardrail: Ukuran gambar melebihi batas maksimal 10 MB. Silakan kompres atau pilih foto lain."
+        "Ukuran gambar melebihi batas maksimal 10 MB. Silakan kompres atau pilih foto lain."
       );
       return;
     }
@@ -367,7 +367,7 @@ export default function SongketLensMinimal() {
           status: "not_songket",
           id: undefined,
           motif: "Objek Tidak Teridentifikasi sebagai Songket",
-          category: "Guardrail Aktif",
+          category: "Bukan Songket",
           origin: "Foto tidak memiliki kemiripan yang cukup dengan Songket Minangkabau",
           confidence: Math.round(res.confidence * 100),
           rawSimilarity: res.raw_similarity,
@@ -1011,8 +1011,8 @@ export default function SongketLensMinimal() {
               <div className="space-y-0.5">
                 <p className="font-semibold">
                   {activeResult.status === "not_songket"
-                    ? "Guardrail: Gambar Terdeteksi Bukan Songket"
-                    : "Guardrail: Keyakinan Deteksi Rendah"}
+                    ? "Bukan Songket"
+                    : "Mungkin Songket"}
                 </p>
                 <p className="opacity-90 leading-relaxed">
                   Sistem tidak cukup yakin bahwa gambar ini merupakan motif
@@ -1033,7 +1033,7 @@ export default function SongketLensMinimal() {
               </h2>
               <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-emerald-800 bg-emerald-500/10 backdrop-blur-md border border-emerald-500/25 px-2.5 py-0.5 rounded-full">
                 <ShieldCheck className="w-3 h-3" />
-                Guardrail Aktif • Referensi Arsip
+                Referensi Arsip
               </span>
             </div>
 
