@@ -6,19 +6,77 @@ export type Motif = {
   short_meaning: string;
   philosophy: string;
   visual_cues: string;
+  traditional_usage?: string;
+  sources?: string[];
   image: string;
   status: string;
 };
 
+export type HealthResponse = {
+  status: string;
+  motifs: number;
+  mode: "mock" | "clip";
+  min_similarity: number;
+  low_confidence: number;
+};
+
+export type ScanStatus = "matched" | "low_confidence" | "not_songket";
+
 export type ScanResult = {
-  motif: Motif;
+  scan_id: number;
+  status: ScanStatus;
+  motif: Motif | null;
   confidence: number;
+  raw_similarity: number;
   low_confidence: boolean;
-  top3: { id: string; name: string; score: number }[];
+  top3: { id: string; name: string; score: number; raw_similarity: number }[];
   mode: "mock" | "clip";
 };
 
+export type AskResponse = {
+  motif_id: string;
+  answer: string;
+  mode: "gemini" | "local_fallback";
+  sources: string[];
+};
+
+export type ScanHistoryItem = {
+  id: number;
+  created_at: string;
+  status: ScanStatus;
+  predicted_motif_id: string | null;
+  predicted_motif_name: string | null;
+  confidence: number;
+  raw_similarity: number;
+  mode: "mock" | "clip";
+  corrected_motif_id: string | null;
+  feedback_note: string | null;
+};
+
+export type FeedbackPayload = {
+  corrected_motif_id?: string | null;
+  note?: string | null;
+};
+
 // Browser calls go through the Next.js rewrite (/api -> FastAPI).
+export async function getHealth(): Promise<HealthResponse> {
+  const res = await fetch("/api/health", { cache: "no-store" });
+  if (!res.ok) throw new Error("Backend tidak merespons");
+  return res.json();
+}
+
+export async function getMotifsClient(): Promise<Motif[]> {
+  const res = await fetch("/api/motifs", { cache: "no-store" });
+  if (!res.ok) throw new Error("Gagal memuat daftar motif");
+  return res.json();
+}
+
+export async function getMotifClient(id: string): Promise<Motif | null> {
+  const res = await fetch(`/api/motifs/${encodeURIComponent(id)}`, { cache: "no-store" });
+  if (!res.ok) return null;
+  return res.json();
+}
+
 export async function scanImage(file: File): Promise<ScanResult> {
   const body = new FormData();
   body.append("file", file);
@@ -26,6 +84,41 @@ export async function scanImage(file: File): Promise<ScanResult> {
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || "Gagal memindai gambar");
+  }
+  return res.json();
+}
+
+export async function askMotif(motifId: string, question: string): Promise<AskResponse> {
+  const res = await fetch(`/api/motifs/${encodeURIComponent(motifId)}/ask`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ question }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Gagal mengajukan pertanyaan");
+  }
+  return res.json();
+}
+
+export async function getHistory(limit = 20): Promise<ScanHistoryItem[]> {
+  const res = await fetch(`/api/history?limit=${limit}`, { cache: "no-store" });
+  if (!res.ok) throw new Error("Gagal memuat riwayat pemindaian");
+  return res.json();
+}
+
+export async function submitFeedback(
+  scanId: number,
+  payload: FeedbackPayload
+): Promise<ScanHistoryItem> {
+  const res = await fetch(`/api/scan/${scanId}/feedback`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Gagal mengirim koreksi");
   }
   return res.json();
 }

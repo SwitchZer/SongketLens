@@ -11,7 +11,7 @@ export default async function MotifPage({ params }: { params: Promise<{ id: stri
   if (!motif) notFound();
 
   return (
-    <div className="space-y-6">
+    <div className="max-w-3xl mx-auto px-6 py-10 space-y-6">
       <Link href="/catalog" className="flex items-center gap-1 text-sm text-stone-500 hover:text-maroon-700">
         <ArrowLeft size={14} /> Katalog
       </Link>
