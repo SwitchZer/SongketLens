@@ -3,5 +3,5 @@
 @tailwind utilities;
 
 body {
-  @apply bg-maroon-50 text-stone-800 antialiased;
+  @apply bg-[#FAFAFA] text-[#18181B] antialiased;
 }

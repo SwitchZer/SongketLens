@@ -1,0 +1,18 @@
+<svg xmlns="http://w3.org" viewBox="0 0 120 120" width="120" height="120" fill="none">
+  <!-- Cincin Lingkaran Utama (Marun Minangkabau) -->
+  <circle cx="60" cy="60" r="46" stroke="#5C1414" stroke-width="14" />
+
+  <!-- Motif Tenun Songket Geometris di Tengah (Emas) -->
+  <!-- Wajik Inti -->
+  <path d="M60 40 L80 60 L60 80 L40 60 Z" fill="#B58322" />
+  <!-- Lubang Wajik Dalam (Negatif Space) -->
+  <path d="M60 49 L71 60 L60 71 L49 60 Z" fill="#FAFAFA" />
+  <!-- Titik Pusat Emas -->
+  <path d="M60 55 L65 60 L60 65 L55 60 Z" fill="#B58322" />
+
+  <!-- Aksen Sudut Tenun (Atas, Bawah, Kiri, Kanan) -->
+  <path d="M60 27 L67 34 L60 41 L53 34 Z" fill="#B58322" />
+  <path d="M60 79 L67 86 L60 93 L53 86 Z" fill="#B58322" />
+  <path d="M27 60 L34 53 L41 60 L34 67 Z" fill="#B58322" />
+  <path d="M79 60 L86 53 L93 60 L86 67 Z" fill="#B58322" />
+</svg>
