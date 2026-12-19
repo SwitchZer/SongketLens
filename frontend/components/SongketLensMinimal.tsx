@@ -226,6 +226,7 @@ export default function SongketLensMinimal() {
   const [isCameraOpen, setIsCameraOpen] = useState(false);
   const [cameraError, setCameraError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
 
@@ -314,9 +315,8 @@ export default function SongketLensMinimal() {
     setCameraError(null);
     setScanError(null);
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setScanError(
-        "Kamera langsung tidak didukung di browser ini. Gunakan tombol Pilih File sebagai alternatif."
-      );
+      // Fallback to native mobile camera picker if getUserMedia is unavailable
+      cameraInputRef.current?.click();
       return;
     }
     try {
@@ -330,7 +330,7 @@ export default function SongketLensMinimal() {
       const msg =
         err instanceof Error && err.name === "NotAllowedError"
           ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
-          : "Tidak dapat mengakses kamera. Pastikan perangkat memiliki kamera dan tidak sedang dipakai aplikasi lain.";
+          : "Kamera langsung tidak tersedia. Gunakan tombol Ambil Foto (Kamera HP) atau Pilih File.";
       setCameraError(msg);
       setScanError(msg);
     }
@@ -694,13 +694,23 @@ export default function SongketLensMinimal() {
           </div>
         )}
 
-        {/* Always-mounted file input */}
+        {/* Always-mounted file & native camera inputs (sr-only for mobile compatibility) */}
         <input
+          id="songket-file-input"
           ref={fileInputRef}
           type="file"
           accept="image/*"
           onChange={handleImageChange}
-          className="hidden"
+          className="sr-only"
+        />
+        <input
+          id="songket-camera-input"
+          ref={cameraInputRef}
+          type="file"
+          accept="image/*"
+          capture="environment"
+          onChange={handleImageChange}
+          className="sr-only"
         />
 
         {/* Guided Empty State (no motif selected yet) */}
@@ -730,14 +740,13 @@ export default function SongketLensMinimal() {
                 <Camera className="w-4 h-4 text-[#E5C16C]" />
                 Buka Kamera
               </button>
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
+              <label
+                htmlFor="songket-file-input"
                 className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-6 py-3 rounded-xl transition cursor-pointer"
               >
                 <Upload className="w-4 h-4 text-zinc-500" />
                 Pilih File Gambar
-              </button>
+              </label>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-6 border-t border-zinc-100 text-left">
@@ -849,15 +858,15 @@ export default function SongketLensMinimal() {
                     <Camera className="w-3.5 h-3.5 text-[#E5C16C]" />
                     Kamera
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    disabled={isScanning}
-                    className="inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer disabled:opacity-50"
+                  <label
+                    htmlFor="songket-file-input"
+                    className={`inline-flex items-center gap-2 text-xs font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-3.5 py-2 rounded-lg transition cursor-pointer ${
+                      isScanning ? "opacity-50 pointer-events-none" : ""
+                    }`}
                   >
                     <Upload className="w-3.5 h-3.5 text-zinc-500" />
                     {isScanning ? "Memproses..." : "Pilih File"}
-                  </button>
+                  </label>
                 </div>
                 <span className="text-[11px] text-zinc-400">
                   Akurasi: {accuracyLabel}
