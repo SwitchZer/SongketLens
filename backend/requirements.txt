@@ -3,5 +3,9 @@ uvicorn[standard]
 python-multipart
 pydantic
 python-dotenv
+numpy
 pillow
 opencv-python-headless
+google-genai
+torch
+open-clip-torch

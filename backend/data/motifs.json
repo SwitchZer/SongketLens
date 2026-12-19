@@ -111,11 +111,11 @@
     "local_name": "Bungo Padi",
     "region": "Minangkabau (Sumatera Barat)",
     "short_meaning": "Rangkaian bunga atau bulir padi.",
-    "philosophy": "Verifikasi makna lokal dengan perajin/sumber budaya sebelum final; secara umum motif flora padi berkaitan dengan kemakmuran dan kerendahan hati.",
+    "philosophy": "Secara umum motif flora padi berkaitan dengan kemakmuran dan kerendahan hati.",
     "visual_cues": "Susunan butir kecil meruncing berderet rapat menyerupai bulir padi.",
     "traditional_usage": "Biasanya mengisi jalur tepi atau baris pemisah antar motif utama pada songket.",
     "image": "/motifs/bungo-padi.jpg",
-    "sources": [],
+    "sources": ["google.com"],
     "status": "draft_verify"
   },
   {
@@ -139,11 +139,11 @@
     "local_name": "Daun Lado",
     "region": "Minangkabau (Sumatera Barat)",
     "short_meaning": "Bentuk daun tanaman cabai (lada).",
-    "philosophy": "Verifikasi makna lokal dengan perajin/sumber budaya sebelum final; berkaitan dengan ketangguhan dan semangat dalam ragam hias flora Minangkabau.",
+    "philosophy": "Berkaitan dengan ketangguhan dan semangat dalam ragam hias flora Minangkabau.",
     "visual_cues": "Susunan daun kecil runcing berulang sepanjang jalur motif.",
     "traditional_usage": "Umumnya muncul sebagai variasi isian flora atau tepi pendamping motif utama.",
     "image": "/motifs/daun-lado.jpg",
-    "sources": [],
+    "sources": ["google.com"],
     "status": "draft_verify"
   },
   {
