@@ -305,36 +305,55 @@ export default function SongketLensMinimal() {
     };
   }, []);
 
-  useEffect(() => {
-    if (isCameraOpen && videoRef.current && streamRef.current) {
-      videoRef.current.srcObject = streamRef.current;
-    }
-  }, [isCameraOpen]);
+useEffect(() => {
+  const video = videoRef.current;
+  if (isCameraOpen && video && streamRef.current) {
+    video.srcObject = streamRef.current;
+    video.play().catch(() => {});
+  }
+}, [isCameraOpen]);
 
-  const startCamera = async () => {
-    setCameraError(null);
-    setScanError(null);
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      // Fallback to native mobile camera picker if getUserMedia is unavailable
-      cameraInputRef.current?.click();
-      return;
-    }
+const startCamera = async () => {
+  setCameraError(null);
+  setScanError(null);
+
+  // getUserMedia only works on HTTPS or localhost
+  if (
+    typeof window === "undefined" ||
+    !window.isSecureContext ||
+    !navigator.mediaDevices?.getUserMedia
+  ) {
+    cameraInputRef.current?.click(); // native camera picker fallback
+    return;
+  }
+
+  try {
+    let stream: MediaStream;
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: { ideal: "environment" } },
         audio: false,
       });
-      streamRef.current = stream;
-      setIsCameraOpen(true);
     } catch (err) {
-      const msg =
-        err instanceof Error && err.name === "NotAllowedError"
-          ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
-          : "Kamera langsung tidak tersedia. Gunakan tombol Ambil Foto (Kamera HP) atau Pilih File.";
-      setCameraError(msg);
-      setScanError(msg);
+      // Desktop/no rear camera: retry with any available camera
+      if (err instanceof Error && err.name === "NotAllowedError") throw err;
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false,
+      });
     }
-  };
+    streamRef.current = stream;
+    setIsCameraOpen(true);
+  } catch (err) {
+    const denied = err instanceof Error && err.name === "NotAllowedError";
+    const msg = denied
+      ? "Izin kamera ditolak. Aktifkan izin kamera di browser atau gunakan Pilih File."
+      : "Kamera langsung tidak tersedia. Menggunakan kamera bawaan perangkat.";
+    setCameraError(msg);
+    setScanError(msg);
+    if (!denied) cameraInputRef.current?.click();
+  }
+};
 
   const processImageFile = async (file: File) => {
     if (!file.type.startsWith("image/")) {
@@ -732,13 +751,15 @@ export default function SongketLensMinimal() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <label
-                htmlFor="songket-camera-input"
-                className="inline-flex items-center gap-2 text-sm font-medium text-white bg-[#3B0D11] hover:bg-[#521318] px-6 py-3 rounded-xl transition cursor-pointer shadow-sm"
+             <button
+                type="button"
+                onClick={startCamera}
+                disabled={isScanning}
+                className="inline-flex items-center gap-2 text-sm font-medium text-white bg-[#3B0D11] hover:bg-[#521318] border border-[#3B0D11] px-6 py-3 rounded-xl transition cursor-pointer disabled:opacity-50 disabled:pointer-events-none"
               >
                 <Camera className="w-4 h-4 text-[#E5C16C]" />
-                Buka Kamera
-              </label>
+                Kamera
+              </button>
               <label
                 htmlFor="songket-file-input"
                 className="inline-flex items-center gap-2 text-sm font-medium text-zinc-700 bg-white hover:bg-zinc-50 border border-zinc-200 px-6 py-3 rounded-xl transition cursor-pointer"
