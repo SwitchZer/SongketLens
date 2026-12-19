@@ -5,6 +5,16 @@ import ConfidenceBar from "./ConfidenceBar";
 
 export default function ResultCard({ result }: { result: ScanResult }) {
   const { motif, confidence, low_confidence, top3, mode } = result;
+  if (!motif) {
+    return (
+      <article className="overflow-hidden rounded-2xl border border-red-200 bg-white p-5 shadow">
+        <p className="flex items-start gap-2 rounded-lg bg-red-50 p-3 text-sm text-red-800">
+          <AlertTriangle size={16} className="mt-0.5 shrink-0" />
+          Gambar tidak terdeteksi sebagai motif songket. Coba foto lebih dekat dengan cahaya merata.
+        </p>
+      </article>
+    );
+  }
   return (
     <article className="overflow-hidden rounded-2xl border border-gold-300 bg-white shadow">
       <header className="bg-maroon-700 px-5 py-4 text-white">
